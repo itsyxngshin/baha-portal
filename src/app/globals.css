@@ -268,3 +268,74 @@ dialog.baha-modal::backdrop {
     animation: none;
   }
 }
+
+/* BAHA Vision, Mission & Core Values Animations */
+@keyframes baha-beacon-pulse {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes baha-route-flow {
+  0% {
+    stroke-dashoffset: 260;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes baha-float-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes baha-reveal-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.baha-beacon-ring {
+  animation: baha-beacon-pulse 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.baha-route-dash {
+  stroke-dasharray: 12 10;
+  animation: baha-route-flow 7s linear infinite;
+}
+
+.baha-float-gentle {
+  animation: baha-float-gentle 5.2s ease-in-out infinite;
+}
+
+.baha-reveal-up {
+  animation: baha-reveal-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .baha-beacon-ring,
+  .baha-route-dash,
+  .baha-float-gentle,
+  .baha-reveal-up {
+    animation: none;
+  }
+}

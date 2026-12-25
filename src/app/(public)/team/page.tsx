@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BRAND, PARTNERS, SITE_URL, TEAM_MEMBERS } from '@/lib/data';
 import { JsonLd, pageMetadata } from '@/lib/seo';
+import { VisionMissionValues } from '@/components/VisionMissionValues';
 import { TeamRosterModal } from '@/components/TeamRosterModal';
 
 export const metadata = pageMetadata({
@@ -84,42 +85,7 @@ export default function TeamPage() {
         </svg>
       </section>
 
-      {/* Vision, Mission & Core Values */}
-      <section className="py-gutter-xl lg:py-section bg-light-surface-container border-b border-light-outline-variant">
-        <div className="max-w-page mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-lg lg:gap-gutter-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl">
-            <div className="lg:col-span-5 flex flex-col gap-gutter-sm">
-              <span className="font-label text-label-lg text-light-primary">Vision</span>
-              <h2 className="font-headline text-title-lg lg:text-headline-md text-light-on-surface text-balance">
-                A resilient, forward-thinking community where no storm washes away a commuter’s safety or daily livelihood.
-              </h2>
-            </div>
-
-            <div className="lg:col-span-7 flex flex-col gap-gutter-sm">
-              <span className="font-label text-label-lg text-light-primary">Mission</span>
-              <p className="font-body text-body-md lg:text-body-lg text-light-on-surface-variant text-pretty">
-                To deliver innovative, real-time flood and disaster responsive solutions that empower daily wage commuters to travel safely and protect their livelihoods, and equip local communities and LGUs with street-level guidance to bypass delays, improve preparedness, and sustain transit operations.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
-            {CORE_VALUES.map((val) => (
-              <article
-                key={val.title}
-                className="h-full bg-light-surface-container-low border border-light-outline-variant border-l-2 border-l-surface-teal rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-xs"
-              >
-                <h3 className="font-headline text-title-md text-light-on-surface">
-                  {val.title}
-                </h3>
-                <p className="font-body text-body-sm text-light-on-surface-variant">
-                  {val.description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <VisionMissionValues />
 
       {/* Founding Team Roster */}
       <section className="py-gutter-xl lg:py-section bg-light-surface border-b border-light-outline-variant">

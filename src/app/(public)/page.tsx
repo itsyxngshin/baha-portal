@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { VisionMissionValues } from '@/components/VisionMissionValues';
 import { Bus, Landmark, Truck } from 'lucide-react';
 import {
   ADDON_STATION,
