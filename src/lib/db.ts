@@ -1,10 +1,20 @@
 import 'server-only';
+import { getPgPool as getSharedPgPool } from './pg-pool';
 
 export type DbDialect = 'postgres' | 'mysql';
 
+export type SqlParam =
+  | string
+  | number
+  | bigint
+  | boolean
+  | Date
+  | Buffer
+  | null;
+
 export interface SqlStatement {
   strings: readonly string[];
-  values: readonly unknown[];
+  values: readonly (SqlParam | undefined)[];
 }
 
 export interface DbResult<T> {
@@ -19,7 +29,7 @@ export interface DbExecutor {
 
 export function sql(
   strings: TemplateStringsArray,
-  ...values: unknown[]
+  ...values: (SqlParam | undefined)[]
 ): SqlStatement {
   return { strings, values };
 }
@@ -31,13 +41,18 @@ export function getDbDialect(): DbDialect {
   return url.startsWith('mysql') ? 'mysql' : 'postgres';
 }
 
-function compile(stmt: SqlStatement, dialect: DbDialect) {
+function compile(
+  stmt: SqlStatement,
+  dialect: DbDialect
+): { text: string; values: SqlParam[] } {
   let text = stmt.strings[0] ?? '';
+  const values: SqlParam[] = [];
   for (let i = 0; i < stmt.values.length; i += 1) {
     const placeholder = dialect === 'postgres' ? `$${i + 1}` : '?';
     text += placeholder + (stmt.strings[i + 1] ?? '');
+    values.push(stmt.values[i] ?? null);
   }
-  return { text, values: [...stmt.values] };
+  return { text, values };
 }
 
 export function toBool(value: unknown): boolean {
@@ -69,10 +84,7 @@ export function toDbTimestamp(date: Date, dialect: DbDialect): Date | string {
   return date.toISOString().replace('T', ' ').replace('Z', '');
 }
 
-let pgPoolPromise: Promise<import('pg').Pool> | null = null;
 let mysqlPoolPromise: Promise<import('mysql2/promise').Pool> | null = null;
-
-import { getPgPool as getSharedPgPool } from './pg-pool';
 
 async function getPgPool() {
   return getSharedPgPool();
