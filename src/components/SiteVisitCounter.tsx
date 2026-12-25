@@ -209,7 +209,9 @@ export function SiteVisitCounter() {
                 }`}
               />
             </span>
-            <span>{isLive ? 'LIVE' : 'SYNC'}</span>
+            <span>{isLive ? 'LIVE' : 'SYNC'}</span><span className="font-mono text-[11px] font-semibold tracking-[0.16em] text-surface-teal border-b border-surface-teal/60 pb-0.5">
+                {isLive ? 'LIVE' : 'SYNC'}
+            </span>
           </span>
         </div>
 

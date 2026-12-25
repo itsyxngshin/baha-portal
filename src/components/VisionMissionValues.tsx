@@ -22,7 +22,6 @@ interface CoreValueItem {
   accentBg: string;
   accentBorder: string;
   accentText: string;
-  pillClass: string;
   icon: typeof HeartHandshake;
 }
 
@@ -38,7 +37,6 @@ const CORE_VALUES: readonly CoreValueItem[] = [
     accentBg: 'bg-[#01B7D4]/12',
     accentBorder: 'border-[#01B7D4]/45',
     accentText: 'text-[#0284A8]',
-    pillClass: 'bg-[#01B7D4]/15 text-[#036B8A] border-[#01B7D4]/35',
     icon: HeartHandshake,
   },
   {
@@ -52,7 +50,6 @@ const CORE_VALUES: readonly CoreValueItem[] = [
     accentBg: 'bg-[#F59E0B]/12',
     accentBorder: 'border-[#F59E0B]/45',
     accentText: 'text-[#B45309]',
-    pillClass: 'bg-[#F59E0B]/15 text-[#92400E] border-[#F59E0B]/35',
     icon: Radar,
   },
   {
@@ -66,7 +63,6 @@ const CORE_VALUES: readonly CoreValueItem[] = [
     accentBg: 'bg-[#10B981]/12',
     accentBorder: 'border-[#10B981]/45',
     accentText: 'text-[#047857]',
-    pillClass: 'bg-[#10B981]/15 text-[#065F46] border-[#10B981]/35',
     icon: Wallet,
   },
   {
@@ -80,7 +76,6 @@ const CORE_VALUES: readonly CoreValueItem[] = [
     accentBg: 'bg-[#4F46E5]/12',
     accentBorder: 'border-[#4F46E5]/45',
     accentText: 'text-[#3730A3]',
-    pillClass: 'bg-[#4F46E5]/15 text-[#3730A3] border-[#4F46E5]/35',
     icon: Users,
   },
 ];
@@ -109,8 +104,8 @@ export function VisionMissionValues() {
         {/* ================= VISION & MISSION (DUAL-TONE CONTRAST) ================= */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
           {/* VISION: Midnight Indigo + Beacon Amber */}
-          <article className="lg:col-span-6 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071936] via-[#0E2E61] to-[#16427A] text-white p-gutter-lg sm:p-gutter-xl border border-[#38BDF8]/25 shadow-[0_20px_50px_-20px_rgba(7,25,54,0.65)] flex flex-col justify-between gap-gutter-lg baha-reveal-up">
-            {/* Top Beacon Amber shimmer line */}
+          <article className="lg:col-span-6 relative overflow-hidden rounded-xl bg-gradient-to-br from-[#071936] via-[#0E2E61] to-[#16427A] text-white p-gutter-lg sm:p-gutter-xl border border-[#38BDF8]/25 shadow-[0_20px_50px_-20px_rgba(7,25,54,0.65)] flex flex-col justify-between gap-gutter-lg baha-reveal-up">
+            {/* Top Beacon Amber accent line */}
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F59E0B] via-[#FCD34D] to-[#38BDF8]"
               aria-hidden="true"
@@ -148,13 +143,14 @@ export function VisionMissionValues() {
             </div>
 
             <div className="relative z-10 flex flex-col gap-gutter-md">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F59E0B]/15 border border-[#FCD34D]/40 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#FDE68A]">
+              {/* Editorial kicker with left accent bar (no pill) */}
+              <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+                <span className="inline-flex items-center gap-2 border-l-2 border-[#FCD34D] pl-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#FDE68A]">
                   <Compass className="size-3.5 text-[#FCD34D]" aria-hidden="true" />
                   <span>Our Vision</span>
                 </span>
-                <span className="font-mono text-[11px] text-[#BAE6FD]/70">
-                  NORTH STAR
+                <span className="font-mono text-[11px] tracking-widest text-[#BAE6FD]/65">
+                  01 / NORTH STAR
                 </span>
               </div>
 
@@ -169,14 +165,16 @@ export function VisionMissionValues() {
 
             <div className="relative z-10 pt-gutter-sm border-t border-white/10 flex items-center justify-between gap-2 font-mono text-[11px] text-[#BAE6FD]/85">
               <span>Naga City · Bicol Region FloodTech</span>
-              <span className="text-[#FDE68A]">Horizon 2026+</span>
+              <span className="text-[#FDE68A] tracking-wider uppercase">
+                Horizon 2026+
+              </span>
             </div>
           </article>
 
           {/* MISSION: Deep Coastal Teal + Safe-Passage Emerald */}
           <article
             style={{ animationDelay: '120ms' }}
-            className="lg:col-span-6 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#063642] via-[#0A4F5C] to-[#0D6770] text-white p-gutter-lg sm:p-gutter-xl border border-[#34D399]/30 shadow-[0_20px_50px_-20px_rgba(6,54,66,0.55)] flex flex-col justify-between gap-gutter-lg baha-reveal-up"
+            className="lg:col-span-6 relative overflow-hidden rounded-xl bg-gradient-to-br from-[#063642] via-[#0A4F5C] to-[#0D6770] text-white p-gutter-lg sm:p-gutter-xl border border-[#34D399]/30 shadow-[0_20px_50px_-20px_rgba(6,54,66,0.55)] flex flex-col justify-between gap-gutter-lg baha-reveal-up"
           >
             {/* Top Emerald-to-Cyan accent line */}
             <div
@@ -212,13 +210,14 @@ export function VisionMissionValues() {
             </svg>
 
             <div className="relative z-10 flex flex-col gap-gutter-md">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#10B981]/20 border border-[#34D399]/45 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#A7F3D0]">
+              {/* Editorial kicker with left accent bar (no pill) */}
+              <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+                <span className="inline-flex items-center gap-2 border-l-2 border-[#34D399] pl-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#A7F3D0]">
                   <ShieldCheck className="size-3.5 text-[#34D399]" aria-hidden="true" />
                   <span>Our Mission</span>
                 </span>
-                <span className="font-mono text-[11px] text-[#A7F3D0]/75">
-                  DAILY EXECUTION
+                <span className="font-mono text-[11px] tracking-widest text-[#A7F3D0]/70">
+                  02 / DAILY EXECUTION
                 </span>
               </div>
 
@@ -231,18 +230,13 @@ export function VisionMissionValues() {
               </p>
             </div>
 
-            {/* Mission Proof Chips */}
-            <div className="relative z-10 pt-gutter-sm border-t border-white/10 flex flex-wrap items-center gap-2">
-              {['Street-Level Guidance', 'Bypass Delays', 'LGU Preparedness'].map(
-                (chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-md bg-white/[0.08] border border-[#6EE7B7]/25 px-2.5 py-1 font-mono text-[11px] text-[#CCFBF1]"
-                  >
-                    {chip}
-                  </span>
-                )
-              )}
+            {/* Typographic Mission Pillars separated by slashes (no boxed chips) */}
+            <div className="relative z-10 pt-gutter-sm border-t border-white/10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-[#CCFBF1]">
+              <span>Street-Level Guidance</span>
+              <span className="text-[#34D399]/60" aria-hidden="true">/</span>
+              <span>Bypass Delays</span>
+              <span className="text-[#34D399]/60" aria-hidden="true">/</span>
+              <span>LGU Preparedness</span>
             </div>
           </article>
         </div>
@@ -251,7 +245,8 @@ export function VisionMissionValues() {
         <div className="flex flex-col gap-gutter-md">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
             <div className="flex flex-col gap-1">
-              <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm uppercase tracking-wider text-light-primary">
+              <span className="inline-flex items-center gap-2 font-mono text-mono-sm uppercase tracking-[0.14em] text-light-primary">
+                <span className="w-5 h-[2px] bg-surface-teal" aria-hidden="true" />
                 <Sparkles className="size-3.5 text-surface-teal" aria-hidden="true" />
                 <span>Core Values · Flood-Gauge Pillars</span>
               </span>
@@ -260,6 +255,7 @@ export function VisionMissionValues() {
               </h2>
             </div>
 
+            {/* Crisp rectangular control button (no pill) */}
             <button
               type="button"
               onClick={() => {
@@ -267,10 +263,10 @@ export function VisionMissionValues() {
                 setPinnedLevel(null);
               }}
               aria-pressed={expandAll}
-              className={`self-start sm:self-auto inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-label text-label-sm transition-colors cursor-pointer ${
+              className={`self-start sm:self-auto inline-flex items-center gap-2 rounded-control border px-4 py-2 font-label text-label-sm transition-colors cursor-pointer ${
                 expandAll
                   ? 'bg-light-primary border-light-primary text-light-on-primary'
-                  : 'bg-light-surface-container-low border-surface-teal/60 text-light-primary hover:bg-light-secondary-container/40'
+                  : 'bg-light-surface-container-low border-light-outline-variant border-l-2 border-l-surface-teal text-light-primary hover:border-surface-teal hover:bg-light-secondary-container/40'
               }`}
             >
               <span>{expandAll ? 'Collapse All' : 'Reveal All in Practice'}</span>
@@ -317,7 +313,7 @@ export function VisionMissionValues() {
                     {RULER_TICKS.map((w, tickIdx) => (
                       <span
                         key={tickIdx}
-                        className="block h-[2px] rounded-r-full transition-all duration-300"
+                        className="block h-[2px] transition-all duration-300"
                         style={{
                           width: `${isActive ? w : Math.max(5, w - 3)}px`,
                           backgroundColor: isActive
@@ -370,10 +366,12 @@ export function VisionMissionValues() {
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
 
+                      {/* Bare monospace telemetry index (no pill enclosure) */}
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-wider ${item.pillClass}`}
+                        className={`font-mono text-[10.5px] font-semibold tracking-wider border-b-2 pb-0.5 ${item.accentText}`}
+                        style={{ borderColor: `${item.accentHex}70` }}
                       >
-                        {item.level} · {item.gaugeLabel}
+                        {item.level} // {item.gaugeLabel}
                       </span>
                     </div>
 
