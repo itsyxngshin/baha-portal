@@ -8,6 +8,7 @@ import {
   type CmsActionResult,
 } from '@/actions/cms';
 import type { AdminTeamMemberRow } from '@/lib/cms-dal';
+import { TeamPhotoDropzone } from './TeamPhotoDropzone';
 
 const INITIAL: CmsActionResult = { status: 'idle' };
 
@@ -35,7 +36,10 @@ export function AdminTeamManager({
   canEdit: boolean;
 }) {
   const [editing, setEditing] = useState<AdminTeamMemberRow>(EMPTY_FORM);
-  const [state, formAction, isPending] = useActionState(saveTeamMemberAction, INITIAL);
+  const [state, formAction, isPending] = useActionState(
+    saveTeamMemberAction,
+    INITIAL
+  );
   const [deleteMsg, setDeleteMsg] = useState<string | null>(null);
   const [isDeleting, startDelete] = useTransition();
 
@@ -60,7 +64,7 @@ export function AdminTeamManager({
             <button
               type="button"
               onClick={() => setEditing(EMPTY_FORM)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-deep-water"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-deep-water cursor-pointer"
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>New Profile</span>
@@ -81,9 +85,19 @@ export function AdminTeamManager({
               className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex items-start justify-between gap-gutter-sm"
             >
               <div className="flex items-start gap-3">
-                <span className="w-10 h-10 rounded-control bg-light-primary text-light-on-primary font-headline text-title-md flex items-center justify-center shrink-0">
-                  {m.initials}
-                </span>
+                <div className="w-11 h-11 rounded-control overflow-hidden bg-light-primary text-light-on-primary font-headline text-title-md flex items-center justify-center shrink-0 border border-light-outline-variant">
+                  {m.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={m.photoUrl}
+                      alt={m.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span>{m.initials}</span>
+                  )}
+                </div>
+
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-headline text-title-md text-light-on-surface">
@@ -114,7 +128,7 @@ export function AdminTeamManager({
                     type="button"
                     onClick={() => setEditing(m)}
                     aria-label={`Edit ${m.name}`}
-                    className="p-2 rounded-control border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container"
+                    className="p-2 rounded-control border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container cursor-pointer"
                   >
                     <Pencil className="size-4" aria-hidden="true" />
                   </button>
@@ -123,7 +137,7 @@ export function AdminTeamManager({
                     disabled={isDeleting}
                     onClick={() => handleDelete(m)}
                     aria-label={`Delete ${m.name}`}
-                    className="p-2 rounded-control border border-light-outline-variant text-light-error hover:bg-light-surface-container"
+                    className="p-2 rounded-control border border-light-outline-variant text-light-error hover:bg-light-surface-container cursor-pointer"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
@@ -162,58 +176,119 @@ export function AdminTeamManager({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
             <label className="flex flex-col gap-1">
               <span className="font-label text-label-sm">Full Name *</span>
-              <input name="name" required defaultValue={editing.name} className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm" />
+              <input
+                name="name"
+                required
+                defaultValue={editing.name}
+                className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm"
+              />
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-label text-label-sm">URL Slug *</span>
-              <input name="slug" required defaultValue={editing.slug} placeholder="e.g. lorie-sariba" className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-sm" />
+              <input
+                name="slug"
+                required
+                defaultValue={editing.slug}
+                placeholder="e.g. lorie-sariba"
+                className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-sm"
+              />
             </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
             <label className="sm:col-span-2 flex flex-col gap-1">
               <span className="font-label text-label-sm">Role Title *</span>
-              <input name="roleTitle" required defaultValue={editing.roleTitle} className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm" />
+              <input
+                name="roleTitle"
+                required
+                defaultValue={editing.roleTitle}
+                className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm"
+              />
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-label text-label-sm">Initials *</span>
-              <input name="initials" required maxLength={4} defaultValue={editing.initials} placeholder="LS" className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-sm uppercase" />
+              <input
+                name="initials"
+                required
+                maxLength={4}
+                defaultValue={editing.initials}
+                placeholder="LS"
+                className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-sm uppercase"
+              />
             </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
             <label className="sm:col-span-2 flex flex-col gap-1">
               <span className="font-label text-label-sm">Affiliation *</span>
-              <input name="affiliation" required defaultValue={editing.affiliation} className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm" />
+              <input
+                name="affiliation"
+                required
+                defaultValue={editing.affiliation}
+                className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm"
+              />
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-label text-label-sm">Sort Order</span>
-              <input name="sortOrder" type="number" min={0} defaultValue={editing.sortOrder} className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-sm" />
+              <input
+                name="sortOrder"
+                type="number"
+                min={0}
+                defaultValue={editing.sortOrder}
+                className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-sm"
+              />
             </label>
           </div>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-label text-label-sm">Photo URL (Optional — /images/... or https://...)</span>
-            <input name="photoUrl" defaultValue={editing.photoUrl} placeholder="/images/team/lorie.webp" className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm" />
-          </label>
+          {/* Drag-and-Drop Profile Photo Uploader */}
+          <TeamPhotoDropzone
+            defaultUrl={editing.photoUrl}
+            initials={editing.initials}
+          />
 
           <label className="flex flex-col gap-1">
             <span className="font-label text-label-sm">Card Summary *</span>
-            <textarea name="summary" required rows={2} defaultValue={editing.summary} className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm" />
+            <textarea
+              name="summary"
+              required
+              rows={2}
+              defaultValue={editing.summary}
+              className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm"
+            />
           </label>
 
           <label className="flex flex-col gap-1">
             <span className="font-label text-label-sm">Full Bio (Modal) *</span>
-            <textarea name="bio" required rows={3} defaultValue={editing.bio} className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm" />
+            <textarea
+              name="bio"
+              required
+              rows={3}
+              defaultValue={editing.bio}
+              className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm"
+            />
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-label text-label-sm">Focus Areas (One per line) *</span>
-            <textarea name="focusAreas" required rows={4} defaultValue={editing.focusAreas.join('\n')} placeholder={'Product discovery\nStakeholder alignment'} className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm" />
+            <span className="font-label text-label-sm">
+              Focus Areas (One per line) *
+            </span>
+            <textarea
+              name="focusAreas"
+              required
+              rows={4}
+              defaultValue={editing.focusAreas.join('\n')}
+              placeholder={'Product discovery\nStakeholder alignment'}
+              className="rounded-control border border-light-outline-variant bg-light-surface px-3 py-2 text-body-sm"
+            />
           </label>
 
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="isPublished" defaultChecked={editing.isPublished} className="rounded-sm border-light-outline text-light-primary" />
+            <input
+              type="checkbox"
+              name="isPublished"
+              defaultChecked={editing.isPublished}
+              className="rounded-sm border-light-outline text-light-primary"
+            />
             <span className="font-label text-label-sm text-light-on-surface">
               Published on public /team page
             </span>
@@ -222,9 +297,13 @@ export function AdminTeamManager({
           <button
             type="submit"
             disabled={isPending}
-            className="w-full py-2.5 rounded-control bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-deep-water disabled:opacity-60"
+            className="w-full py-2.5 rounded-control bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-deep-water disabled:opacity-60 cursor-pointer"
           >
-            {isPending ? 'Saving…' : editing.id ? 'Update Profile' : 'Create Profile'}
+            {isPending
+              ? 'Saving…'
+              : editing.id
+                ? 'Update Profile'
+                : 'Create Profile'}
           </button>
         </form>
       )}

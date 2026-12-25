@@ -30,6 +30,7 @@ export type AuditAction =
   | 'cms.team_member.update'
   | 'cms.team_member.publish'
   | 'cms.team_member.delete'
+  | 'cms.media.upload'
   | 'cms.news.create'
   | 'cms.news.update'
   | 'cms.news.publish'

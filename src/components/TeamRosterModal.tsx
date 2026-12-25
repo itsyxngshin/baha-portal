@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { ExternalLink, X } from 'lucide-react';
 
 export interface TeamMember {
@@ -10,7 +9,7 @@ export interface TeamMember {
   role: string;
   affiliation: string;
   initials: string;
-  photo?: string; // Optional local path, e.g. /images/team/lorie.webp
+  photo?: string;
   summary: string;
   bio: string;
   focus: string[];
@@ -51,13 +50,13 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
           >
             <div>
               {member.photo ? (
-                <div className="relative w-full h-60 bg-light-surface-container">
-                  <Image
+                <div className="relative w-full h-64 bg-light-surface-container overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
                     src={member.photo}
                     alt={`Portrait of ${member.name}, ${member.role}`}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover"
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center"
                   />
                 </div>
               ) : (
@@ -103,7 +102,7 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                   triggerRef.current = e.currentTarget;
                   setSelected(member);
                 }}
-                className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-control bg-light-surface-container text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change"
+                className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-control bg-light-surface-container text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change cursor-pointer"
               >
                 <span>View Full Profile</span>
                 <ExternalLink className="size-4" aria-hidden="true" />
@@ -142,11 +141,10 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
               <div className="flex items-start justify-between gap-gutter-md">
                 <div className="flex items-center gap-gutter-md sm:gap-gutter-lg">
                   {selected.photo ? (
-                    <Image
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
                       src={selected.photo}
                       alt={`Portrait of ${selected.name}`}
-                      width={96}
-                      height={96}
                       className="w-16 h-16 sm:w-24 sm:h-24 rounded-md object-cover border border-light-outline-variant shrink-0"
                     />
                   ) : (
@@ -178,7 +176,7 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                   type="button"
                   onClick={requestClose}
                   aria-label="Close profile window"
-                  className="inline-flex items-center justify-center p-2 rounded-control border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors"
+                  className="inline-flex items-center justify-center p-2 rounded-control border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors cursor-pointer"
                 >
                   <X className="size-5" aria-hidden="true" />
                 </button>
@@ -186,7 +184,7 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
 
               <div className="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
                 <span className="font-label text-label-sm text-light-on-surface-variant">
-                  Profile &amp; Mission Contribution
+                  Profile & Mission Contribution
                 </span>
                 <p className="font-body text-body-md text-light-on-surface text-pretty">
                   {selected.bio}
@@ -213,7 +211,7 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                 <button
                   type="button"
                   onClick={requestClose}
-                  className="w-full sm:w-auto inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-control bg-light-surface-container text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-primary hover:text-light-on-primary transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-control bg-light-surface-container text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-primary hover:text-light-on-primary transition-colors cursor-pointer"
                 >
                   Close Profile
                 </button>
