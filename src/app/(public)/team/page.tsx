@@ -4,31 +4,14 @@ import { JsonLd, pageMetadata } from '@/lib/seo';
 import { VisionMissionValues } from '@/components/VisionMissionValues';
 import { TeamRosterModal } from '@/components/TeamRosterModal';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata = pageMetadata({
   title: 'Team & Civic Partners',
   description:
     'Meet the founding innovators behind BAHA and The Gastos Committee (TGC Systems Solutions), working with Naga City civic and academic partners.',
   path: '/team',
 });
-
-const CORE_VALUES = [
-  {
-    title: 'Empathy in Innovation',
-    description: 'Technology should speak the language of the people it protects.',
-  },
-  {
-    title: 'Proactive Foresight',
-    description: 'We anticipate crises, not just react to them.',
-  },
-  {
-    title: 'Economic Dignity',
-    description: 'Mobility is directly tied to survival for the financially vulnerable.',
-  },
-  {
-    title: 'Collective Resilience',
-    description: 'We bridge citizens and local government against climate challenges.',
-  },
-];
 
 const teamJsonLd = {
   '@context': 'https://schema.org',

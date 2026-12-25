@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
+  ChevronDown,
   Compass,
   HeartHandshake,
   Radar,
@@ -87,38 +88,12 @@ const CORE_VALUES: readonly CoreValueItem[] = [
 const RULER_TICKS = [10, 8, 12, 8, 14, 8, 10, 8];
 
 export function VisionMissionValues() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
   const [hoveredLevel, setHoveredLevel] = useState<string | null>(null);
   const [pinnedLevel, setPinnedLevel] = useState<string | null>(null);
   const [expandAll, setExpandAll] = useState(false);
 
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      const id = window.requestAnimationFrame(() => setVisible(true));
-      return () => window.cancelAnimationFrame(id);
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section
-      ref={sectionRef}
-      className="relative py-gutter-xl lg:py-section bg-gradient-to-b from-light-surface via-[#EEF6FB] to-light-surface overflow-hidden"
-    >
+    <section className="relative py-gutter-xl lg:py-section bg-gradient-to-b from-light-surface via-[#EEF6FB] to-light-surface overflow-hidden">
       {/* Subtle architectural dot-grid backdrop */}
       <div
         className="pointer-events-none absolute inset-0 opacity-40"
@@ -134,35 +109,26 @@ export function VisionMissionValues() {
         {/* ================= VISION & MISSION (DUAL-TONE CONTRAST) ================= */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
           {/* VISION: Midnight Indigo + Beacon Amber */}
-          <article
-            className={`lg:col-span-6 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071936] via-[#0E2E61] to-[#16427A] text-white p-gutter-lg sm:p-gutter-xl border border-[#38BDF8]/25 shadow-[0_20px_50px_-20px_rgba(7,25,54,0.65)] flex flex-col justify-between gap-gutter-lg ${
-              visible ? 'baha-reveal-up' : 'opacity-0'
-            }`}
-          >
+          <article className="lg:col-span-6 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071936] via-[#0E2E61] to-[#16427A] text-white p-gutter-lg sm:p-gutter-xl border border-[#38BDF8]/25 shadow-[0_20px_50px_-20px_rgba(7,25,54,0.65)] flex flex-col justify-between gap-gutter-lg baha-reveal-up">
             {/* Top Beacon Amber shimmer line */}
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F59E0B] via-[#FCD34D] to-[#38BDF8]"
               aria-hidden="true"
             />
 
-            {/* Animated Concentric Lighthouse / Radar Rings */}
-            <div
-              className="pointer-events-none absolute -top-14 -right-14 size-56 flex items-center justify-center"
+            {/* Static topographic compass arcs */}
+            <svg
+              className="pointer-events-none absolute -top-10 -right-10 size-52 opacity-25"
+              viewBox="0 0 200 200"
+              fill="none"
               aria-hidden="true"
             >
-              <span className="absolute size-24 rounded-full border border-[#FCD34D]/35 baha-beacon-ring" />
-              <span
-                className="absolute size-36 rounded-full border border-[#38BDF8]/30 baha-beacon-ring"
-                style={{ animationDelay: '1.1s' }}
-              />
-              <span
-                className="absolute size-48 rounded-full border border-[#38BDF8]/20 baha-beacon-ring"
-                style={{ animationDelay: '2.2s' }}
-              />
-              <span className="size-3 rounded-full bg-[#FCD34D] shadow-[0_0_20px_6px_rgba(252,211,77,0.55)]" />
-            </div>
+              <circle cx="150" cy="50" r="46" stroke="#FCD34D" strokeWidth="1" strokeDasharray="4 6" />
+              <circle cx="150" cy="50" r="82" stroke="#38BDF8" strokeWidth="1" />
+              <circle cx="150" cy="50" r="118" stroke="#38BDF8" strokeWidth="1" strokeOpacity="0.5" />
+            </svg>
 
-            {/* Subtle drifting ocean crest at base */}
+            {/* Drifting ocean crest at base */}
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 h-14 overflow-hidden opacity-25"
               aria-hidden="true"
@@ -203,19 +169,14 @@ export function VisionMissionValues() {
 
             <div className="relative z-10 pt-gutter-sm border-t border-white/10 flex items-center justify-between gap-2 font-mono text-[11px] text-[#BAE6FD]/85">
               <span>Naga City · Bicol Region FloodTech</span>
-              <span className="inline-flex items-center gap-1.5 text-[#FDE68A]">
-                <span className="size-1.5 rounded-full bg-[#FCD34D] animate-pulse" aria-hidden="true" />
-                <span>Horizon 2026+</span>
-              </span>
+              <span className="text-[#FDE68A]">Horizon 2026+</span>
             </div>
           </article>
 
           {/* MISSION: Deep Coastal Teal + Safe-Passage Emerald */}
           <article
-            style={visible ? { animationDelay: '130ms' } : undefined}
-            className={`lg:col-span-6 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#063642] via-[#0A4F5C] to-[#0D6770] text-white p-gutter-lg sm:p-gutter-xl border border-[#34D399]/30 shadow-[0_20px_50px_-20px_rgba(6,54,66,0.55)] flex flex-col justify-between gap-gutter-lg ${
-              visible ? 'baha-reveal-up' : 'opacity-0'
-            }`}
+            style={{ animationDelay: '120ms' }}
+            className="lg:col-span-6 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#063642] via-[#0A4F5C] to-[#0D6770] text-white p-gutter-lg sm:p-gutter-xl border border-[#34D399]/30 shadow-[0_20px_50px_-20px_rgba(6,54,66,0.55)] flex flex-col justify-between gap-gutter-lg baha-reveal-up"
           >
             {/* Top Emerald-to-Cyan accent line */}
             <div
@@ -306,9 +267,13 @@ export function VisionMissionValues() {
                 setPinnedLevel(null);
               }}
               aria-pressed={expandAll}
-              className="self-start sm:self-auto inline-flex items-center gap-2 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-primary hover:border-surface-teal hover:bg-light-secondary-container/40 transition-colors"
+              className={`self-start sm:self-auto inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-label text-label-sm transition-colors cursor-pointer ${
+                expandAll
+                  ? 'bg-light-primary border-light-primary text-light-on-primary'
+                  : 'bg-light-surface-container-low border-surface-teal/60 text-light-primary hover:bg-light-secondary-container/40'
+              }`}
             >
-              <span>{expandAll ? 'Interactive Hover Mode' : 'Reveal All in Practice'}</span>
+              <span>{expandAll ? 'Collapse All' : 'Reveal All in Practice'}</span>
             </button>
           </div>
 
@@ -327,23 +292,24 @@ export function VisionMissionValues() {
                   aria-expanded={isActive}
                   onMouseEnter={() => setHoveredLevel(item.level)}
                   onMouseLeave={() => setHoveredLevel(null)}
-                  onClick={() =>
-                    setPinnedLevel((cur) =>
-                      cur === item.level ? null : item.level
-                    )
-                  }
-                  style={
-                    visible ? { animationDelay: `${220 + idx * 90}ms` } : undefined
-                  }
-                  className={`group relative text-left overflow-hidden rounded-xl bg-light-surface-container-low border transition-all duration-300 flex flex-col justify-between p-gutter-lg pl-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary ${
-                    visible ? 'baha-reveal-up' : 'opacity-0'
-                  } ${
+                  onClick={() => {
+                    if (expandAll) {
+                      setExpandAll(false);
+                      setPinnedLevel(item.level);
+                    } else {
+                      setPinnedLevel((cur) =>
+                        cur === item.level ? null : item.level
+                      );
+                    }
+                  }}
+                  style={{ animationDelay: `${180 + idx * 80}ms` }}
+                  className={`group relative text-left overflow-hidden rounded-xl bg-light-surface-container-low border transition-all duration-300 flex flex-col justify-between p-gutter-lg pl-8 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary baha-reveal-up ${
                     isActive
                       ? `${item.accentBorder} -translate-y-1.5 shadow-[0_18px_36px_-18px_rgba(11,36,71,0.28)]`
                       : 'border-light-outline-variant shadow-sm hover:-translate-y-1'
                   }`}
                 >
-                  {/* Vertical Flood-Gauge Ruler Spine (echoes the BAHA logo) */}
+                  {/* Vertical Flood-Gauge Ruler Spine */}
                   <div
                     className="pointer-events-none absolute left-0 inset-y-0 w-4 flex flex-col justify-between py-4 pl-1.5 border-r border-light-outline-variant/40 bg-light-surface/60"
                     aria-hidden="true"
@@ -421,7 +387,7 @@ export function VisionMissionValues() {
                     </div>
                   </div>
 
-                  {/* Expandable "In Practice at BAHA" Drawer inside Card */}
+                  {/* Expandable "In Practice at BAHA" Drawer */}
                   <div className="relative z-10 mt-4 pt-3 border-t border-light-outline-variant/60">
                     <div
                       className={`grid transition-all duration-300 ease-out ${
@@ -444,14 +410,10 @@ export function VisionMissionValues() {
 
                     {!isActive && (
                       <span
-                        className={`inline-flex items-center gap-1.5 font-mono text-[11px] ${item.accentText}`}
+                        className={`inline-flex items-center gap-1 font-mono text-[11px] ${item.accentText}`}
                       >
-                        <span
-                          className="size-1.5 rounded-full"
-                          style={{ backgroundColor: item.accentHex }}
-                          aria-hidden="true"
-                        />
                         <span>Hover or tap gauge</span>
+                        <ChevronDown className="size-3.5" aria-hidden="true" />
                       </span>
                     )}
                   </div>
