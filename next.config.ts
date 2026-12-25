@@ -18,17 +18,22 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  reactCompiler: true,
+  reactCompiler: false,
   output: isStandalone ? 'standalone' : undefined,
+  turbopack: {
+    rules: {
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+        as: '*.css',
+      },
+    },
+  },
   images: {
     dangerouslyAllowLocalIP: false,
-    remotePatterns: [
-      // Allow only image hosts you own/control (e.g., your CDN or Supabase bucket)
-    ],
+    remotePatterns: [],
   },
   experimental: {
     serverActions: {
-      // Populate on commercial hosting if behind a reverse proxy/custom domain
       allowedOrigins: process.env.ALLOWED_ACTION_ORIGINS
         ? process.env.ALLOWED_ACTION_ORIGINS.split(',')
         : undefined,
