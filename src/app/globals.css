@@ -1,26 +1,161 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Bind next/font CSS variables via @theme inline so Tailwind v4 resolves them accurately */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-poppins), "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: var(--font-poppins), "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-title: var(--font-poppins), "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-poppins), "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-poppins), "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-source-code-pro), "Source Code Pro", ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* BAHA Brand & Semantic Light Tokens (from baha_design_system.md) */
+  --color-gauge-blue: #1B4FA0;
+  --color-deep-indigo: #40429C;
+  --color-surface-teal: #01B7D4;
+  --color-current-blue: #1EA9E3;
+  --color-shallow-azure: #3ABBF6;
+  --color-deep-water: #12324F;
+  --color-slate: #475569;
+  --color-mist: #F4F9FC;
+  --color-success: #0F766E;
+  --color-on-success: #FFFFFF;
+  --color-warning: #B45309;
+  --color-on-warning: #FFFFFF;
+
+  --color-light-primary: #1B4FA0;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #D8E2FF;
+  --color-light-on-primary-container: #001A42;
+  --color-light-secondary: #006879;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #D7F6FF;
+  --color-light-on-secondary-container: #001F26;
+  --color-light-tertiary: #40429C;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #E1E0FF;
+  --color-light-on-tertiary-container: #07006B;
+  --color-light-surface: #F4F9FC;
+  --color-light-surface-container-low: #FFFFFF;
+  --color-light-surface-container: #EDF4FA;
+  --color-light-surface-container-high: #E2ECF5;
+  --color-light-on-surface: #12324F;
+  --color-light-on-surface-variant: #475569;
+  --color-light-outline: #5D799A;
+  --color-light-outline-variant: #CBD5E1;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+
+  /* Radii (use rounded-control on buttons/inputs for exact 8px) */
+  --radius-sm: 4px;
+  --radius-control: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Container & Spacing */
+  --container-page: 75rem; /* 1200px per baha_design_system.md */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
+  --spacing-page-margin: 24px;
+
+  /* Typography Scale */
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 56px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 40px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: 0px;
+  --text-headline-md--font-weight: 700;
+
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--letter-spacing: 0px;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 15px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--letter-spacing: 0px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 600;
+
+  --text-mono-md: 14px;
+  --text-mono-md--line-height: 20px;
+  --text-mono-md--letter-spacing: 0px;
+  --text-mono-md--font-weight: 600;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 500;
+
+  /* Motion */
+  --transition-duration-state-change: 120ms;
+  --transition-duration-surface-enter: 240ms;
+  --transition-duration-surface-exit: 160ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+/* Native <dialog> backdrop styled with Deep Water token */
+dialog.baha-modal::backdrop {
+  background-color: rgb(18 50 79 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
