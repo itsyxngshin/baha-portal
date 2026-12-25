@@ -1,11 +1,25 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import {
+  useActionState,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import Link from 'next/link';
 import { AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
+import {
+  submitPresaleInquiryAction,
+  type PresaleActionState,
+} from '@/actions/inquiries';
 import { ADDON_STATION, BRAND, PACKAGES } from '@/lib/data';
-import { presaleFormSchema } from '@/lib/schemas';
 import { createMockInquiry, getPackageLabel } from '@/lib/mock-store';
+import { presaleFormSchema, type PresaleFormInput } from '@/lib/schemas';
+import { TurnstileWidget } from './TurnstileWidget';
+
+const INITIAL_STATE: PresaleActionState = { status: 'idle' };
 
 const PACKAGE_Y1_COST: Record<string, number> = {
   'pilot-poc': 75_000,
@@ -18,31 +32,53 @@ function formatPhp(value: number): string {
   return `₱${Math.round(value).toLocaleString('en-PH')}`;
 }
 
-interface FormFeedback {
-  status: 'idle' | 'success' | 'error';
-  message?: string;
-  referenceCode?: string;
-  organizationName?: string;
-  packageLabel?: string;
-  fieldErrors?: Record<string, string>;
-}
+export function PresaleInteractive({
+  liveMode = false,
+  turnstileSiteKey,
+  nonce,
+}: {
+  liveMode?: boolean;
+  turnstileSiteKey?: string;
+  nonce?: string;
+}) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const [liveState, formAction, isPending] = useActionState(
+    submitPresaleInquiryAction,
+    INITIAL_STATE
+  );
+  const [mockState, setMockState] = useState<PresaleActionState>(INITIAL_STATE);
 
-export function PresaleInteractive() {
   const [sector, setSector] = useState<'public' | 'private'>('public');
   const [packageTier, setPackageTier] =
-    useState<(typeof PACKAGES)[number]['value']>('standard-3');
+    useState<PresaleFormInput['packageTier']>('standard-3');
   const [beneficiaries, setBeneficiaries] = useState<number>(5000);
   const [eventsPerYear, setEventsPerYear] = useState<number>(8);
   const [dailyWage, setDailyWage] = useState<number>(BRAND.defaultDailyWagePhp);
   const [avoidancePct, setAvoidancePct] = useState<number>(25);
-  const [feedback, setFeedback] = useState<FormFeedback>({ status: 'idle' });
+
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [resetSignal, setResetSignal] = useState(0);
+
+  const handleTokenChange = useCallback((token: string) => {
+    setTurnstileToken(token);
+  }, []);
+
+  useEffect(() => {
+    if (!liveMode || liveState.status === 'idle') return;
+    setResetSignal((n) => n + 1);
+    if (liveState.status === 'success') {
+      formRef.current?.reset();
+    }
+  }, [liveMode, liveState]);
+
+  const feedback = liveMode ? liveState : mockState;
 
   const grossExposure = beneficiaries * eventsPerYear * dailyWage;
   const illustrativeAvoidedLoss = grossExposure * (avoidancePct / 100);
   const selectedCost = PACKAGE_Y1_COST[packageTier] ?? 690_000;
   const ratio = selectedCost > 0 ? illustrativeAvoidedLoss / selectedCost : 0;
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleMockSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
@@ -67,7 +103,7 @@ export function PresaleInteractive() {
         const key = String(issue.path[0] ?? 'form');
         if (!fieldErrors[key]) fieldErrors[key] = issue.message;
       }
-      setFeedback({
+      setMockState({
         status: 'error',
         message: 'Please review the highlighted fields and try again.',
         fieldErrors,
@@ -89,7 +125,7 @@ export function PresaleInteractive() {
     });
 
     form.reset();
-    setFeedback({
+    setMockState({
       status: 'success',
       referenceCode: record.referenceCode,
       organizationName: record.organizationName,
@@ -107,7 +143,7 @@ export function PresaleInteractive() {
               Bundled IoT + SaaS Packages (v2.0)
             </span>
             <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
-              All-in hardware, telemetry platform &amp; support
+              All-in hardware, telemetry platform & support
             </h2>
           </div>
           <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
@@ -155,7 +191,10 @@ export function PresaleInteractive() {
                   <ul className="flex flex-col gap-1.5 pt-gutter-xs border-t border-light-outline-variant font-body text-body-sm text-light-on-surface">
                     {pkg.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-2">
-                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-surface-teal shrink-0" aria-hidden="true" />
+                        <span
+                          className="mt-1.5 w-1.5 h-1.5 rounded-full bg-surface-teal shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -164,7 +203,9 @@ export function PresaleInteractive() {
 
                 <a
                   href="#inquiry-form"
-                  onClick={() => setPackageTier(pkg.value)}
+                  onClick={() =>
+                    setPackageTier(pkg.value as PresaleFormInput['packageTier'])
+                  }
                   className={`w-full inline-flex items-center justify-center px-gutter-md py-2.5 rounded-control font-label text-label-lg transition-colors duration-state-change ${
                     isSelected
                       ? 'bg-light-primary text-light-on-primary hover:bg-deep-water'
@@ -332,7 +373,7 @@ export function PresaleInteractive() {
         </div>
       </div>
 
-      {/* Mock-Mode Pre-Sell Form */}
+      {/* Presale Reservation Form (Live Neon DB or Mock Fallback) */}
       <div
         id="inquiry-form"
         className="scroll-mt-24 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md sm:p-gutter-xl flex flex-col gap-gutter-lg"
@@ -346,18 +387,47 @@ export function PresaleInteractive() {
               Request an institutional pre-sell slot
             </h2>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              No upfront payment required. Submitting saves locally in your browser so you can test the admin pipeline immediately.
+              No upfront payment required. Submitting reserves a technical site assessment with our Naga City team.
             </p>
           </div>
-          <span className="self-start shrink-0 px-2.5 py-1 rounded-sm bg-warning/10 border border-warning/30 text-warning font-mono text-mono-sm">
-            MOCK MODE · localStorage
-          </span>
+          {!liveMode && (
+            <span className="self-start shrink-0 px-2.5 py-1 rounded-sm bg-warning/10 border border-warning/30 text-warning font-mono text-mono-sm">
+              MOCK MODE · localStorage
+            </span>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-gutter-md">
+        <form
+          ref={formRef}
+          action={liveMode ? formAction : undefined}
+          onSubmit={liveMode ? undefined : handleMockSubmit}
+          noValidate
+          className="flex flex-col gap-gutter-md"
+        >
+          <input type="hidden" name="sector" value={sector} />
+          <input
+            type="hidden"
+            name="cf-turnstile-response"
+            value={turnstileToken}
+          />
+          {/* Honeypot field — hidden from humans */}
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="companyWebsite">Leave blank</label>
+            <input
+              id="companyWebsite"
+              name="companyWebsite"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <div className="flex flex-col gap-1">
-              <label htmlFor="organizationName" className="font-label text-label-sm text-light-on-surface">
+              <label
+                htmlFor="organizationName"
+                className="font-label text-label-sm text-light-on-surface"
+              >
                 Institution or Agency Name *
               </label>
               <input
@@ -381,14 +451,21 @@ export function PresaleInteractive() {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="packageTier" className="font-label text-label-sm text-light-on-surface">
+              <label
+                htmlFor="packageTier"
+                className="font-label text-label-sm text-light-on-surface"
+              >
                 Target Station Package *
               </label>
               <select
                 id="packageTier"
                 name="packageTier"
                 value={packageTier}
-                onChange={(e) => setPackageTier(e.target.value)}
+                onChange={(e) =>
+                  setPackageTier(
+                    e.target.value as PresaleFormInput['packageTier']
+                  )
+                }
                 className="w-full rounded-control border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
               >
                 {PACKAGES.map((pkg) => (
@@ -402,7 +479,10 @@ export function PresaleInteractive() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <div className="flex flex-col gap-1">
-              <label htmlFor="contactPerson" className="font-label text-label-sm text-light-on-surface">
+              <label
+                htmlFor="contactPerson"
+                className="font-label text-label-sm text-light-on-surface"
+              >
                 Contact Person *
               </label>
               <input
@@ -422,7 +502,10 @@ export function PresaleInteractive() {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="designation" className="font-label text-label-sm text-light-on-surface">
+              <label
+                htmlFor="designation"
+                className="font-label text-label-sm text-light-on-surface"
+              >
                 Designation / Office *
               </label>
               <input
@@ -448,7 +531,10 @@ export function PresaleInteractive() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <div className="flex flex-col gap-1">
-              <label htmlFor="email" className="font-label text-label-sm text-light-on-surface">
+              <label
+                htmlFor="email"
+                className="font-label text-label-sm text-light-on-surface"
+              >
                 Official Email *
               </label>
               <input
@@ -457,7 +543,7 @@ export function PresaleInteractive() {
                 type="email"
                 required
                 aria-invalid={Boolean(feedback.fieldErrors?.email)}
-                placeholder="demo@example.gov.ph"
+                placeholder="operations@agency.gov.ph"
                 className="w-full rounded-control border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
               />
               {feedback.fieldErrors?.email && (
@@ -468,7 +554,10 @@ export function PresaleInteractive() {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="phone" className="font-label text-label-sm text-light-on-surface">
+              <label
+                htmlFor="phone"
+                className="font-label text-label-sm text-light-on-surface"
+              >
                 Mobile / Landline (Optional)
               </label>
               <input
@@ -476,7 +565,7 @@ export function PresaleInteractive() {
                 name="phone"
                 type="tel"
                 aria-invalid={Boolean(feedback.fieldErrors?.phone)}
-                placeholder="+63 900 000 0000"
+                placeholder="+63 9XX XXX XXXX"
                 className="w-full rounded-control border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
               />
               {feedback.fieldErrors?.phone && (
@@ -489,7 +578,10 @@ export function PresaleInteractive() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <div className="flex flex-col gap-1">
-              <label htmlFor="estimatedBeneficiaries" className="font-label text-label-sm text-light-on-surface">
+              <label
+                htmlFor="estimatedBeneficiaries"
+                className="font-label text-label-sm text-light-on-surface"
+              >
                 Estimated Beneficiaries / Staff
               </label>
               <input
@@ -506,7 +598,10 @@ export function PresaleInteractive() {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="procurementPathway" className="font-label text-label-sm text-light-on-surface">
+              <label
+                htmlFor="procurementPathway"
+                className="font-label text-label-sm text-light-on-surface"
+              >
                 {sector === 'public'
                   ? 'Funding / Procurement Pathway (Optional)'
                   : 'Target Billing / Contract Track (Optional)'}
@@ -526,7 +621,10 @@ export function PresaleInteractive() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="corridorNotes" className="font-label text-label-sm text-light-on-surface">
+            <label
+              htmlFor="corridorNotes"
+              className="font-label text-label-sm text-light-on-surface"
+            >
               Priority Streets or Flooded Intersections
             </label>
             <textarea
@@ -538,6 +636,7 @@ export function PresaleInteractive() {
             />
           </div>
 
+          {/* Unchecked RA 10173 consent */}
           <div className="flex flex-col gap-1 pt-gutter-xs">
             <label className="flex items-start gap-2.5 cursor-pointer">
               <input
@@ -549,8 +648,11 @@ export function PresaleInteractive() {
                 className="mt-1 rounded-sm border-light-outline text-light-primary focus:ring-light-primary"
               />
               <span className="font-body text-body-sm text-light-on-surface-variant">
-                I agree that {BRAND.organization} may process these details to schedule our BAHA pilot assessment, in accordance with the{' '}
-                <Link href="/privacy" className="text-light-primary underline underline-offset-2 hover:text-deep-water">
+                I agree that {BRAND.organization} may collect and process these details to schedule our BAHA pilot assessment, in accordance with the{' '}
+                <Link
+                  href="/privacy"
+                  className="text-light-primary underline underline-offset-2 hover:text-deep-water"
+                >
                   RA 10173 Data Privacy Notice
                 </Link>.
               </span>
@@ -562,48 +664,92 @@ export function PresaleInteractive() {
             )}
           </div>
 
+          {/* Cloudflare Turnstile (rendered automatically when configured) */}
+          {liveMode && turnstileSiteKey && (
+            <div className="flex flex-col gap-1">
+              <TurnstileWidget
+                siteKey={turnstileSiteKey}
+                action="presale_inquiry"
+                nonce={nonce}
+                resetSignal={resetSignal}
+                onTokenChange={handleTokenChange}
+              />
+              {feedback.fieldErrors?.turnstileToken && (
+                <span className="font-body text-body-sm text-light-error">
+                  {feedback.fieldErrors.turnstileToken}
+                </span>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
             <span className="font-body text-body-sm text-light-on-surface-variant">
-              Use fictional details while testing mock mode
+              {liveMode
+                ? 'Typical response within 1–2 business days'
+                : 'Use fictional details while testing mock mode'}
             </span>
             <button
               type="submit"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-gutter-xl py-3 rounded-control bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-deep-water transition-colors duration-state-change"
+              disabled={liveMode && isPending}
+              className="w-full sm:w-auto inline-flex items-center justify-center px-gutter-xl py-3 rounded-control bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-deep-water disabled:opacity-60 transition-colors duration-state-change"
             >
-              Reserve Pre-Sell Slot (Mock)
+              {liveMode
+                ? isPending
+                  ? 'Submitting…'
+                  : 'Reserve Pre-Sell Slot'
+                : 'Reserve Pre-Sell Slot (Mock)'}
             </button>
           </div>
         </form>
 
         <div aria-live="polite">
           {feedback.status === 'success' && (
-            <div className="bg-light-secondary-container border border-surface-teal rounded-md p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md" role="status">
+            <div
+              className="bg-light-secondary-container border border-surface-teal rounded-md p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md"
+              role="status"
+            >
               <div className="flex items-start gap-gutter-sm">
-                <CheckCircle2 className="size-5 text-light-secondary shrink-0 mt-0.5" aria-hidden="true" />
+                <CheckCircle2
+                  className="size-5 text-light-secondary shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <div className="flex flex-col gap-0.5">
                   <span className="font-headline text-title-md text-light-on-secondary-container">
-                    Mock inquiry saved locally
+                    {liveMode
+                      ? 'Pre-sell slot request recorded'
+                      : 'Mock inquiry saved locally'}
                   </span>
                   <p className="font-body text-body-sm text-light-on-secondary-container">
                     Reference{' '}
-                    <strong className="font-mono tabular-nums">{feedback.referenceCode}</strong>{' '}
-                    for <strong>{feedback.organizationName}</strong> ({feedback.packageLabel}).
+                    <strong className="font-mono tabular-nums">
+                      {feedback.referenceCode}
+                    </strong>{' '}
+                    for <strong>{feedback.organizationName}</strong> (
+                    {feedback.packageLabel}). Our Naga City team will reach out to schedule your site survey.
                   </p>
                 </div>
               </div>
-              <Link
-                href="/admin/inquiries"
-                className="shrink-0 inline-flex items-center justify-center gap-1.5 px-gutter-md py-2 rounded-control bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-deep-water transition-colors"
-              >
-                <span>Open Admin Pipeline</span>
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
+              {!liveMode && (
+                <Link
+                  href="/admin/inquiries"
+                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-gutter-md py-2 rounded-control bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-deep-water transition-colors"
+                >
+                  <span>Open Admin Pipeline</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              )}
             </div>
           )}
 
           {feedback.status === 'error' && feedback.message && (
-            <div className="bg-light-surface border border-light-error rounded-md p-gutter-md flex items-start gap-gutter-sm" role="alert">
-              <AlertCircle className="size-5 text-light-error shrink-0 mt-0.5" aria-hidden="true" />
+            <div
+              className="bg-light-surface border border-light-error rounded-md p-gutter-md flex items-start gap-gutter-sm"
+              role="alert"
+            >
+              <AlertCircle
+                className="size-5 text-light-error shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <span className="font-body text-body-sm text-light-error">
                 {feedback.message}
               </span>

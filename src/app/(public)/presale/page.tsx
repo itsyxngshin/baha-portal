@@ -1,12 +1,17 @@
+import { headers } from 'next/headers';
+import { isLiveDbEnabled } from '@/lib/data-mode';
+import { isTurnstileConfigured } from '@/lib/security';
 import { BadgeCheck, MapPin, SlidersHorizontal } from 'lucide-react';
 import {
   ONBOARDING_TIMELINE,
   PROCUREMENT_FAQS,
   SITE_URL,
 } from '@/lib/data';
+
 import { JsonLd, pageMetadata } from '@/lib/seo';
 import { PresaleInteractive } from '@/components/PresaleInteractive';
 
+export const dynamic = 'force-dynamic';
 export const metadata = pageMetadata({
   title: 'Pre-Sell Pilot & LGU Packages',
   description:
@@ -63,7 +68,16 @@ const presaleJsonLd = [
   },
 ];
 
-export default function PresalePage() {
+export default async function PresalePage() {
+  const liveMode = isLiveDbEnabled('inquiries');
+  const turnstileSiteKey = isTurnstileConfigured()
+    ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+    : undefined;
+  const nonce =
+    liveMode && turnstileSiteKey
+      ? (await headers()).get('x-nonce') ?? undefined
+      : undefined;
+      
   return (
     <>
       <JsonLd data={presaleJsonLd} />
