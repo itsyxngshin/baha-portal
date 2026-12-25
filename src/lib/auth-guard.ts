@@ -2,6 +2,7 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getAuth } from './auth';
+import { isLiveDbEnabled } from './data-mode';
 import { dbQuery, sql, toBool } from './db';
 
 export type UserRole = 'super_admin' | 'editor' | 'ops' | 'viewer';
@@ -13,6 +14,46 @@ export interface VerifiedActor {
   role: UserRole;
   ip: string | null;
   userAgent: string | null;
+}
+
+export interface OptionalHeaderActor {
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+export async function getOptionalActor(): Promise<OptionalHeaderActor | null> {
+  if (!isLiveDbEnabled('auth')) return null;
+
+  try {
+    const reqHeaders = await headers();
+    const session = await getAuth().api.getSession({ headers: reqHeaders });
+    if (!session?.user?.id) return null;
+
+    const { rows } = await dbQuery<{
+      email: string;
+      name: string;
+      role: UserRole;
+      is_active: unknown;
+    }>(sql`
+      SELECT email, name, role, is_active
+      FROM users
+      WHERE id = ${session.user.id}
+      LIMIT 1
+    `);
+
+    const user = rows[0];
+    if (!user || !toBool(user.is_active)) return null;
+
+    return {
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+  } catch (err) {
+    console.error('[auth-guard] optional session check failed:', err);
+    return null;
+  }
 }
 
 export async function requireRole(

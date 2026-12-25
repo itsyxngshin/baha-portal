@@ -100,7 +100,7 @@ export async function getPublishedTeamMembers(): Promise<TeamMember[]> {
       role: r.role_title,
       affiliation: r.affiliation,
       initials: r.initials,
-      photo: r.photo_url ?? undefined,
+      photo: r.photo_url?.trim() || undefined,
       summary: r.summary,
       bio: r.bio,
       focus: toJson<string[]>(r.focus_areas, []),

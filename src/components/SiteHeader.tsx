@@ -9,6 +9,7 @@ import {
   Compass,
   GitBranch,
   Layers,
+  LayoutDashboard,
   Lock,
   Newspaper,
   PackageCheck,
@@ -16,6 +17,29 @@ import {
 } from 'lucide-react';
 import { BRAND } from '@/lib/data';
 import { BahaLogo } from './BahaLogo';
+
+export interface HeaderActor {
+  name: string;
+  email: string;
+  role: 'super_admin' | 'editor' | 'ops' | 'viewer';
+}
+
+const ROLE_LABELS: Record<HeaderActor['role'], string> = {
+  super_admin: 'Super Admin',
+  editor: 'Editor',
+  ops: 'Ops',
+  viewer: 'Viewer',
+};
+
+function getPortalShortcut(role: HeaderActor['role']): string {
+  return role === 'editor' ? '/admin/team' : '/admin/inquiries';
+}
+
+function getShortName(fullName: string): string {
+  const trimmed = fullName.trim();
+  if (!trimmed) return 'Team';
+  return trimmed.split(/\s+/)[0];
+}
 
 const NAV_ITEMS = [
   {
@@ -64,9 +88,8 @@ const DRAWER_BUBBLES = [
   { left: '84%', size: 6, delay: '1.9s', duration: '4.5s' },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ actor = null }: { actor?: HeaderActor | null }) {
   const pathname = usePathname();
-  // Ties drawer open state to the active route so route changes close it automatically
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -109,6 +132,8 @@ export function SiteHeader() {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
+  const portalHref = actor ? getPortalShortcut(actor.role) : '/login';
+
   return (
     <>
       <a
@@ -137,12 +162,9 @@ export function SiteHeader() {
         </div>
 
         {/* Main Header Row */}
-        <div className="max-w-page mx-auto px-gutter-md lg:px-page-margin h-[72px] flex items-center justify-between gap-3">
+        <div className="max-w-page mx-auto px-gutter-md lg:px-page-margin h-[72px] flex items-center justify-between gap-2 xl:gap-4">
           {/* Brand Lockup */}
-          <Link
-            href="/"
-            className="flex items-center gap-3 shrink-0 group"
-          >
+          <Link href="/" className="flex items-center gap-3 shrink-0 group">
             <span className="relative inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-light-surface to-light-secondary-container/70 p-1.5 ring-1 ring-surface-teal/35 shadow-[0_4px_14px_-4px_rgba(1,183,212,0.35)] transition-all duration-300 group-hover:scale-105 group-hover:ring-surface-teal [&_svg]:size-9 [&_img]:size-9 [&_img]:object-contain">
               <BahaLogo size="mobile" />
             </span>
@@ -150,16 +172,16 @@ export function SiteHeader() {
               <span className="font-headline font-extrabold text-[22px] text-light-on-surface leading-none tracking-tight group-hover:text-light-primary transition-colors">
                 {BRAND.shortName}
               </span>
-              <span className="font-body text-[11px] text-light-on-surface-variant leading-tight mt-0.5 hidden sm:block lg:hidden xl:block">
+              <span className="font-body text-[11px] text-light-on-surface-variant leading-tight mt-0.5 hidden sm:block lg:hidden 2xl:block">
                 {BRAND.fullName}
               </span>
             </div>
           </Link>
 
-          {/* Desktop Frosted Pill Navigation */}
+          {/* Desktop Open Architectural Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full bg-light-surface/90 border border-light-outline-variant/80 p-1 shadow-[inset_0_1px_2px_rgba(11,36,71,0.04)]"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1.5"
           >
             {NAV_ITEMS.map((item) => {
               const active = isActivePath(item.href);
@@ -168,29 +190,62 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative px-2.5 xl:px-3.5 py-2 rounded-full font-label text-[13px] xl:text-label-sm whitespace-nowrap transition-all duration-200 ${
+                  className={`group relative px-2 xl:px-3 py-2 font-label text-[13px] xl:text-label-sm whitespace-nowrap transition-colors duration-200 ${
                     active
-                      ? 'bg-gradient-to-r from-gauge-blue to-[#1465B8] text-light-on-primary shadow-[0_6px_16px_-6px_rgba(27,79,160,0.65)]'
-                      : 'text-light-on-surface-variant hover:text-light-primary hover:bg-light-secondary-container/50'
+                      ? 'text-light-primary font-semibold'
+                      : 'text-light-on-surface-variant hover:text-light-primary'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {active && (
-                    <span
-                      className="pointer-events-none absolute inset-x-4 -bottom-px h-[2px] rounded-full bg-surface-teal"
-                      aria-hidden="true"
-                    />
-                  )}
+                  <span
+                    className={`pointer-events-none absolute inset-x-2 xl:inset-x-2.5 -bottom-0.5 h-[2.5px] bg-gradient-to-r from-gauge-blue to-surface-teal transition-all duration-200 ${
+                      active
+                        ? 'opacity-100 scale-x-100'
+                        : 'opacity-0 scale-x-0 group-hover:opacity-60 group-hover:scale-x-100'
+                    }`}
+                    aria-hidden="true"
+                  />
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Controls: Shimmering CTA + Mobile Morphing Hamburger */}
+          {/* Right Controls: Team Portal Shortcut / User+Role + CTA + Mobile Hamburger */}
           <div className="flex items-center gap-2 shrink-0">
+            {/* Desktop Portal Shortcut or Signed-In User/Role */}
+            {actor ? (
+              <Link
+                href={portalHref}
+                title={`Signed in as ${actor.name} (${ROLE_LABELS[actor.role]}) — Open Team Portal`}
+                className="hidden md:inline-flex items-center gap-2.5 px-2.5 xl:px-3 py-1.5 rounded-control bg-light-surface border border-light-outline-variant border-l-2 border-l-surface-teal hover:border-surface-teal hover:bg-light-secondary-container/35 transition-colors"
+              >
+                <LayoutDashboard
+                  className="size-4 text-light-primary shrink-0"
+                  aria-hidden="true"
+                />
+                <div className="flex flex-col leading-none">
+                  <span className="font-label text-[12px] font-semibold text-light-on-surface max-w-[110px] truncate">
+                    {getShortName(actor.name)}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-light-primary mt-0.5">
+                    {ROLE_LABELS[actor.role]}
+                  </span>
+                </div>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-control bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-[13px] xl:text-label-sm hover:border-surface-teal hover:text-light-primary hover:bg-light-secondary-container/30 transition-colors whitespace-nowrap"
+              >
+                <Lock className="size-3.5 text-surface-teal shrink-0" aria-hidden="true" />
+                <span>Team Portal</span>
+              </Link>
+            )}
+
+            {/* Primary CTA */}
             <Link
               href="/presale#inquiry-form"
-              className="group relative overflow-hidden inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-control bg-gradient-to-r from-gauge-blue via-[#155CA6] to-[#0E79B2] text-light-on-primary font-label text-label-sm shadow-[0_8px_20px_-8px_rgba(27,79,160,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-6px_rgba(1,183,212,0.55)]"
+              className="group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 xl:px-4 py-2.5 rounded-control bg-gradient-to-r from-gauge-blue via-[#155CA6] to-[#0E79B2] text-light-on-primary font-label text-[13px] xl:text-label-sm shadow-[0_8px_20px_-8px_rgba(27,79,160,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-6px_rgba(1,183,212,0.55)] whitespace-nowrap"
             >
               <span
                 className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent baha-shimmer-sweep"
@@ -215,7 +270,7 @@ export function SiteHeader() {
               onClick={() =>
                 setOpenPath((cur) => (cur === pathname ? null : pathname))
               }
-              className={`lg:hidden relative inline-flex items-center justify-center size-11 rounded-control border transition-all duration-300 ${
+              className={`lg:hidden relative inline-flex items-center justify-center size-11 rounded-control border transition-all duration-300 cursor-pointer ${
                 mobileOpen
                   ? 'bg-deep-water border-surface-teal text-light-on-primary shadow-[0_0_0_3px_rgba(1,183,212,0.22)]'
                   : 'bg-light-surface border-light-outline-variant text-light-on-surface hover:border-surface-teal hover:bg-light-secondary-container/40'
@@ -223,21 +278,21 @@ export function SiteHeader() {
             >
               <span className="flex flex-col items-center justify-center w-5 h-5">
                 <span
-                  className={`block h-[2px] w-5 rounded-full transition-all duration-300 ease-out ${
+                  className={`block h-[2px] w-5 transition-all duration-300 ease-out ${
                     mobileOpen
                       ? 'translate-y-[6px] rotate-45 bg-surface-teal'
                       : 'bg-current'
                   }`}
                 />
                 <span
-                  className={`block h-[2px] rounded-full my-[4px] transition-all duration-200 ${
+                  className={`block h-[2px] my-[4px] transition-all duration-200 ${
                     mobileOpen
                       ? 'w-0 opacity-0 bg-surface-teal'
                       : 'w-3.5 self-end bg-surface-teal'
                   }`}
                 />
                 <span
-                  className={`block h-[2px] w-5 rounded-full transition-all duration-300 ease-out ${
+                  className={`block h-[2px] w-5 transition-all duration-300 ease-out ${
                     mobileOpen
                       ? '-translate-y-[6px] -rotate-45 bg-surface-teal'
                       : 'bg-current'
@@ -322,7 +377,7 @@ export function SiteHeader() {
                 <BahaLogo size="mobile" />
               </span>
               <div className="flex flex-col">
-                <span className="font-headline text-title-lg text-light-on-primary leading-none">
+                <span className="font-headline font-extrabold text-title-lg text-light-on-primary leading-none">
                   {BRAND.shortName}
                 </span>
                 <span className="font-mono text-[11px] text-surface-teal mt-0.5">
@@ -335,12 +390,12 @@ export function SiteHeader() {
               type="button"
               aria-label="Close navigation menu"
               onClick={() => setOpenPath(null)}
-              className="inline-flex items-center justify-center size-10 rounded-control bg-white/[0.07] border border-white/15 text-light-on-primary hover:border-surface-teal hover:text-surface-teal transition-colors"
+              className="inline-flex items-center justify-center size-10 rounded-control bg-white/[0.07] border border-white/15 text-light-on-primary hover:border-surface-teal hover:text-surface-teal transition-colors cursor-pointer"
             >
               <span className="sr-only">Close</span>
               <span className="relative block w-4 h-4">
-                <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 rotate-45 rounded-full bg-current" />
-                <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 -rotate-45 rounded-full bg-current" />
+                <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 rotate-45 bg-current" />
+                <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 -rotate-45 bg-current" />
               </span>
             </button>
           </div>
@@ -402,7 +457,7 @@ export function SiteHeader() {
             })}
           </nav>
 
-          {/* Bottom Sea-Wave Dock: CTA + Team Portal */}
+          {/* Bottom Sea-Wave Dock: CTA + Portal / Signed-In User */}
           <div className="relative z-10 px-5 pt-4 pb-7 border-t border-white/10 bg-[#061830]/90 overflow-hidden">
             {/* Rising water micro-bubbles */}
             <div
@@ -469,14 +524,51 @@ export function SiteHeader() {
                 <ArrowRight className="relative z-10 size-4" aria-hidden="true" />
               </Link>
 
-              <Link
-                href="/login"
-                onClick={() => setOpenPath(null)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-control bg-white/[0.06] border border-white/15 text-light-primary-container font-label text-label-sm hover:border-surface-teal/50 hover:text-light-on-primary transition-colors"
-              >
-                <Lock className="size-3.5 text-surface-teal" aria-hidden="true" />
-                <span>Team Portal & CMS</span>
-              </Link>
+              {actor ? (
+                <div className="rounded-control bg-white/[0.06] border border-surface-teal/35 border-l-2 border-l-surface-teal p-3 flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-label text-label-sm text-light-on-primary truncate">
+                        {actor.name}
+                      </p>
+                      <p className="font-mono text-[10.5px] text-light-primary-container/75 truncate">
+                        {actor.email}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-surface-teal border-b border-surface-teal/60 pb-0.5">
+                      {ROLE_LABELS[actor.role]}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href={portalHref}
+                      onClick={() => setOpenPath(null)}
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-control bg-surface-teal/20 border border-surface-teal/40 text-light-on-primary font-label text-[12px] hover:bg-surface-teal/30 transition-colors"
+                    >
+                      <LayoutDashboard className="size-3.5 text-surface-teal" aria-hidden="true" />
+                      <span>Open Portal</span>
+                    </Link>
+                    <Link
+                      href="/admin/team"
+                      onClick={() => setOpenPath(null)}
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-control bg-white/[0.06] border border-white/15 text-light-primary-container font-label text-[12px] hover:border-surface-teal/50 hover:text-light-on-primary transition-colors"
+                    >
+                      <Users className="size-3.5 text-surface-teal" aria-hidden="true" />
+                      <span>Team CMS</span>
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setOpenPath(null)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-control bg-white/[0.06] border border-white/15 text-light-primary-container font-label text-label-sm hover:border-surface-teal/50 hover:text-light-on-primary transition-colors"
+                >
+                  <Lock className="size-3.5 text-surface-teal" aria-hidden="true" />
+                  <span>Team Portal Login</span>
+                </Link>
+              )}
             </div>
           </div>
         </aside>
