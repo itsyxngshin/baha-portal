@@ -54,7 +54,7 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-gutter-lg items-stretch">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-gutter-md lg:gap-gutter-lg items-stretch">
         {members.map((member) => {
           const showPhoto = hasUsablePhoto(member);
 
