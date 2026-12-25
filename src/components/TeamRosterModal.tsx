@@ -17,7 +17,9 @@ export interface TeamMember {
 
 export function TeamRosterModal({ members }: { members: TeamMember[] }) {
   // Desktop modal state
-  const [selectedDesktop, setSelectedDesktop] = useState<TeamMember | null>(null);
+  const [selectedDesktop, setSelectedDesktop] = useState<TeamMember | null>(
+    null
+  );
   // Mobile speech-bubble state
   const [mobileOpenId, setMobileOpenId] = useState<string | null>(null);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
@@ -102,32 +104,22 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
 
           return (
             <div key={rowIdx} className="flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3 items-stretch">
                 {row.map((member) => {
                   const showPhoto = hasUsablePhoto(member);
                   const isActive = member.id === mobileOpenId;
 
                   return (
-                    <button
+                    <article
                       key={member.id}
-                      type="button"
-                      aria-expanded={isActive}
-                      aria-controls={
-                        isActive ? `team-speech-${member.id}` : undefined
-                      }
-                      onClick={() =>
-                        setMobileOpenId((cur) =>
-                          cur === member.id ? null : member.id
-                        )
-                      }
-                      className={`group relative text-left rounded-md overflow-hidden border transition-all duration-200 flex flex-col cursor-pointer touch-manipulation bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary ${
+                      className={`group relative min-w-0 grid grid-rows-[auto_1fr_auto] rounded-md overflow-hidden border transition-all duration-200 bg-light-surface-container-low ${
                         isActive
                           ? 'border-surface-teal ring-1 ring-surface-teal shadow-[0_10px_24px_-12px_rgba(1,183,212,0.55)] -translate-y-0.5'
                           : 'border-light-outline-variant shadow-xs'
                       }`}
                     >
-                      {/* 1:1 Square Portrait Frame (matches 512x512 uploads with zero face crop) */}
-                      <div className="relative w-full aspect-square bg-light-surface-container overflow-hidden shrink-0">
+                      {/* 1:1 Square Portrait Frame (absolute child prevents iOS WebKit height blowout) */}
+                      <div className="relative w-full aspect-square bg-light-surface-container overflow-hidden">
                         {showPhoto ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -135,12 +127,12 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                             alt={`Portrait of ${member.name}, ${member.role}`}
                             loading="lazy"
                             onError={() => markPhotoFailed(member)}
-                            className="w-full h-full object-cover object-center"
+                            className="absolute inset-0 block w-full h-full object-cover object-center"
                           />
                         ) : (
                           <div
                             aria-hidden="true"
-                            className="relative w-full h-full bg-gradient-to-br from-deep-indigo via-gauge-blue to-surface-teal flex items-center justify-center overflow-hidden"
+                            className="absolute inset-0 bg-gradient-to-br from-deep-indigo via-gauge-blue to-surface-teal flex items-center justify-center overflow-hidden"
                           >
                             <span className="relative z-10 size-14 rounded-lg bg-deep-water/35 border border-white/30 text-white font-headline font-bold text-xl flex items-center justify-center tracking-tight">
                               {member.initials}
@@ -162,7 +154,7 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                       </div>
 
                       {/* Compact Name & Role Strip */}
-                      <div className="p-2.5 flex-1 flex flex-col justify-between gap-1 bg-light-surface-container-low">
+                      <div className="p-2.5 flex flex-col justify-between gap-1.5 bg-light-surface-container-low">
                         <div className="flex flex-col gap-0.5">
                           <h3 className="font-headline font-bold text-[13px] leading-tight text-light-on-surface line-clamp-2">
                             {member.name}
@@ -171,9 +163,22 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                             {member.role}
                           </span>
                         </div>
-                        <span className="pt-1 font-mono text-[10px] uppercase tracking-wider text-light-on-surface-variant">
+                        <button
+                          type="button"
+                          aria-expanded={isActive}
+                          aria-controls={
+                            isActive ? `team-speech-${member.id}` : undefined
+                          }
+                          aria-label={`${isActive ? 'Hide' : 'View'} bio for ${member.name}`}
+                          onClick={() =>
+                            setMobileOpenId((cur) =>
+                              cur === member.id ? null : member.id
+                            )
+                          }
+                          className="pt-1 text-left font-mono text-[10px] uppercase tracking-wider text-light-on-surface-variant cursor-pointer touch-manipulation focus-visible:outline-none after:content-[''] after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-light-primary"
+                        >
                           {isActive ? 'Viewing bio' : 'Tap for bio'}
-                        </span>
+                        </button>
                       </div>
 
                       {/* Bottom Active Accent Bar */}
@@ -183,7 +188,7 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                         }`}
                         aria-hidden="true"
                       />
-                    </button>
+                    </article>
                   );
                 })}
               </div>
@@ -267,7 +272,10 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                             onClick={() => stepMobileMember(-1)}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-control bg-white/[0.06] border border-white/15 font-mono text-[11px] text-[#BAE6FD] hover:border-surface-teal hover:text-white transition-colors cursor-pointer"
                           >
-                            <ChevronLeft className="size-3.5" aria-hidden="true" />
+                            <ChevronLeft
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
                             <span>Prev</span>
                           </button>
 
@@ -281,7 +289,10 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-control bg-white/[0.06] border border-white/15 font-mono text-[11px] text-[#BAE6FD] hover:border-surface-teal hover:text-white transition-colors cursor-pointer"
                           >
                             <span>Next</span>
-                            <ChevronRight className="size-3.5" aria-hidden="true" />
+                            <ChevronRight
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
                           </button>
                         </div>
                       )}
@@ -314,7 +325,7 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                         alt={`Portrait of ${member.name}, ${member.role}`}
                         loading="lazy"
                         onError={() => markPhotoFailed(member)}
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="absolute inset-0 block w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                       <div
                         className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-deep-water/40 to-transparent"
@@ -324,7 +335,7 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                   ) : (
                     <div
                       aria-hidden="true"
-                      className="relative w-full h-full bg-gradient-to-br from-deep-indigo via-gauge-blue to-surface-teal flex items-center justify-center overflow-hidden"
+                      className="absolute inset-0 bg-gradient-to-br from-deep-indigo via-gauge-blue to-surface-teal flex items-center justify-center overflow-hidden"
                     >
                       <span className="relative z-10 w-20 h-20 rounded-xl bg-deep-water/35 border border-white/30 text-white font-headline text-headline-md flex items-center justify-center tracking-tight">
                         {member.initials}
@@ -368,7 +379,10 @@ export function TeamRosterModal({ members }: { members: TeamMember[] }) {
                   className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-control bg-light-surface-container text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change cursor-pointer"
                 >
                   <span>View Full Profile</span>
-                  <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+                  <ExternalLink
+                    className="size-4 shrink-0"
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
             </article>
