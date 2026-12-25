@@ -224,3 +224,47 @@ dialog.baha-modal::backdrop {
     animation: none;
   }
 }
+
+/* BAHA Header & Mobile Sea Drawer Animations */
+@keyframes baha-bubble-rise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(6px, -68px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes baha-nav-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(14px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.baha-bubble {
+  animation: baha-bubble-rise 5.5s ease-in infinite;
+}
+
+.baha-nav-item-enter {
+  animation: baha-nav-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .baha-bubble,
+  .baha-nav-item-enter {
+    animation: none;
+  }
+}
