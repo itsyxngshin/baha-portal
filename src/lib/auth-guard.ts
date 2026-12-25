@@ -1,7 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { auth } from './auth';
+import { getAuth } from './auth';
 import { dbQuery, sql, toBool } from './db';
 
 export type UserRole = 'super_admin' | 'editor' | 'ops' | 'viewer';
@@ -19,7 +19,7 @@ export async function requireRole(
   allowedRoles: readonly UserRole[]
 ): Promise<VerifiedActor> {
   const reqHeaders = await headers();
-  const session = await auth.api.getSession({ headers: reqHeaders });
+  const session = await getAuth().api.getSession({ headers: reqHeaders });
   if (!session?.user?.id) {
     redirect('/login');
   }
