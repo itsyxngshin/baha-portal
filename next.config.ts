@@ -19,6 +19,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactCompiler: false,
+  serverExternalPackages: ['pg', 'mysql2'], 
   output: isStandalone ? 'standalone' : undefined,
   turbopack: {
     rules: {
