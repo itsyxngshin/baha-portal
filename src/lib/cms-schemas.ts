@@ -72,3 +72,19 @@ export const changelogSchema = z.object({
   status: z.enum(CONTENT_STATUSES),
   releasedAt: z.string().trim().optional().default(''),
 });
+
+export const createAccountSchema = z.object({
+  name: z.string().trim().min(2, { error: 'Enter a full name.' }).max(120),
+  email: z.email({ error: 'Enter a valid email address.' }).trim().max(160).transform((e) => e.toLowerCase()),
+  role: z.enum(USER_ROLES),
+  password: z
+    .string()
+    .min(12, { error: 'Password must be at least 12 characters.' })
+    .max(128),
+});
+
+export const updateAccountSchema = z.object({
+  id: z.string().trim().min(1),
+  role: z.enum(USER_ROLES),
+  isActive: z.boolean(),
+});
