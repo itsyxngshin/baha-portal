@@ -147,18 +147,9 @@ export function SiteHeader() {
               <BahaLogo size="mobile" />
             </span>
             <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="font-headline text-title-lg text-light-on-surface leading-none tracking-tight group-hover:text-light-primary transition-colors">
-                  {BRAND.shortName}
-                </span>
-                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-light-secondary-container/80 border border-surface-teal/30 px-2 py-0.5 font-mono text-[10px] text-light-on-secondary-container leading-none">
-                  <span
-                    className="size-1.5 rounded-full bg-surface-teal animate-pulse"
-                    aria-hidden="true"
-                  />
-                  <span>Naga Pilot</span>
-                </span>
-              </div>
+              <span className="font-headline font-extrabold text-[22px] text-light-on-surface leading-none tracking-tight group-hover:text-light-primary transition-colors">
+                {BRAND.shortName}
+              </span>
               <span className="font-body text-[11px] text-light-on-surface-variant leading-tight mt-0.5 hidden sm:block lg:hidden xl:block">
                 {BRAND.fullName}
               </span>
