@@ -39,28 +39,28 @@ export function SiteFooter() {
       </svg>
 
       <div className="max-w-page mx-auto px-gutter-md lg:px-page-margin pt-gutter-xl pb-gutter-lg flex flex-col gap-gutter-xl">
-        {/* Main 12-column grid */}
+        {/* Main 12-column grid (4 / 2 / 2 / 4) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter-xl items-start">
-          {/* Column 1: BAHA Brand Identity */}
-          <div className="lg:col-span-5 flex flex-col gap-gutter-md">
+          {/* Column 1: Enlarged BAHA Brand Identity */}
+          <div className="lg:col-span-4 flex flex-col gap-gutter-md">
             <Link
               href="/"
-              className="self-start flex items-center gap-3 group"
+              className="self-start flex items-center gap-4 group"
             >
-              <span className="inline-flex items-center justify-center rounded-md bg-light-surface-container-low p-1.5 ring-1 ring-surface-teal/40 shadow-sm">
-                <BahaLogo size="mobile" />
+              <span className="relative inline-flex items-center justify-center rounded-xl bg-light-surface-container-low p-2.5 ring-2 ring-surface-teal/45 shadow-[0_8px_24px_-6px_rgba(1,183,212,0.45)] transition-transform duration-300 group-hover:scale-105 group-hover:ring-surface-teal [&_svg]:size-14 [&_img]:size-14 [&_img]:object-contain">
+                <BahaLogo size="desktop" />
               </span>
               <div className="flex flex-col">
-                <span className="font-headline text-title-lg text-light-on-primary leading-tight group-hover:text-surface-teal transition-colors">
+                <span className="font-headline text-headline-md text-light-on-primary leading-none tracking-tight group-hover:text-surface-teal transition-colors">
                   {BRAND.shortName}
                 </span>
-                <span className="font-body text-body-sm text-light-primary-container">
+                <span className="font-body text-body-sm text-light-primary-container mt-1 leading-snug">
                   {BRAND.fullName}
                 </span>
               </div>
             </Link>
 
-            <p className="font-body text-body-sm text-light-primary-container/85 max-w-md leading-relaxed">
+            <p className="font-body text-body-sm text-light-primary-container/85 max-w-sm leading-relaxed">
               Human-scale flood passability intelligence and telemetry for Naga City corridors, developed by {BRAND.organization}.
             </p>
 
@@ -93,7 +93,7 @@ export function SiteFooter() {
             <h2 className="font-mono text-mono-sm uppercase tracking-wider text-surface-teal">
               Platform
             </h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2.5">
               {PLATFORM_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
@@ -115,7 +115,7 @@ export function SiteFooter() {
             <h2 className="font-mono text-mono-sm uppercase tracking-wider text-surface-teal">
               Updates & Portal
             </h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2.5">
               {RESOURCES_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
@@ -124,7 +124,10 @@ export function SiteFooter() {
                   >
                     <span>{link.label}</span>
                     {link.href === '/login' && (
-                      <ArrowUpRight className="size-3.5 text-surface-teal" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="size-3.5 text-surface-teal"
+                        aria-hidden="true"
+                      />
                     )}
                   </Link>
                 </li>
@@ -132,8 +135,8 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          {/* Column 4: Live Site Visits Telemetry Card */}
-          <div className="lg:col-span-3 flex flex-col gap-gutter-sm">
+          {/* Column 4: Animated Site Visits Telemetry Card */}
+          <div className="lg:col-span-4 flex flex-col gap-gutter-sm">
             <h2 className="font-mono text-mono-sm uppercase tracking-wider text-surface-teal">
               Site Activity
             </h2>
@@ -147,7 +150,10 @@ export function SiteFooter() {
             © {year} {BRAND.organization}. All rights reserved.
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="size-3.5 text-surface-teal shrink-0" aria-hidden="true" />
+            <ShieldCheck
+              className="size-3.5 text-surface-teal shrink-0"
+              aria-hidden="true"
+            />
             <span>Aligned with RA 10173 (Philippine Data Privacy Act)</span>
           </span>
         </div>

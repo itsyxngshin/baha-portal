@@ -159,3 +159,68 @@ dialog.baha-modal::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* BAHA Footer & Live Telemetry Animations */
+@keyframes baha-wave-slide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes baha-wave-slide-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes baha-signal-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes baha-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.baha-wave-slow {
+  animation: baha-wave-slide 14s linear infinite;
+}
+
+.baha-wave-fast {
+  animation: baha-wave-slide-reverse 9s linear infinite;
+}
+
+.baha-signal-bar {
+  transform-origin: bottom;
+  animation: baha-signal-bar 1.3s ease-in-out infinite;
+}
+
+.baha-shimmer-sweep {
+  animation: baha-shimmer 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .baha-wave-slow,
+  .baha-wave-fast,
+  .baha-signal-bar,
+  .baha-shimmer-sweep {
+    animation: none;
+  }
+}
