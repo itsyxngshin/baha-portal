@@ -1,10 +1,14 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 
 export const alt = 'BAHA — Street-Level Flood Navigation for Naga City';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const logo = await readFile(join(process.cwd(), 'public/images/logo.png'), 'base64');
+
   return new ImageResponse(
     (
       <div
@@ -22,20 +26,9 @@ export default function OpenGraphImage() {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '56px',
-              height: '56px',
-              borderRadius: '12px',
-              background: 'rgba(255,255,255,0.18)',
-              border: '1px solid rgba(255,255,255,0.35)',
-              fontSize: '28px',
-              fontWeight: 700,
-            }}
+            style={{ display: 'flex', padding: '8px', borderRadius: '12px', background: '#FFFFFF' }}
           >
-            B
+            <img src={`data:image/png;base64,${logo}`} width={49} height={64} alt="" />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '1px' }}>
