@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BAHA Portal
 
-## Getting Started
+Web portal for **BAHA (Banta ng Agos Flood Height Assessment)**, street-level flood navigation for Naga City, by The Gastos Committee (TGC Systems Solutions).
 
-First, run the development server:
+## What's inside
+
+- **Public pages:** overview, project details, presale, news, changelog, team and privacy
+- **Admin portal:** inquiries, news, changelog, team, accounts and audit log
+- **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Better Auth, PostgreSQL (MySQL migrations also included)
+
+## Getting started
+
+You need Node.js 20.9 or newer and npm.
 
 ```bash
+git clone https://github.com/itsyxngshin/baha-portal.git
+cd baha-portal
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. No database is needed to preview the public pages, because content defaults to mock data.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm start` | Run the production build |
+| `npm run lint` | Run ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variables
 
-## Learn More
+Put these in `.env.local`. Never commit that file.
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public address of the site |
+| `DATABASE_URL` | Database connection string |
+| `DATABASE_URL_UNPOOLED` | Direct connection for migrations and admin setup (optional) |
+| `DB_DIALECT` | `postgres` or `mysql` |
+| `DATABASE_SSL` | Set to `disable` for a local database without SSL |
+| `BETTER_AUTH_SECRET` | Long random secret for sign-in |
+| `BETTER_AUTH_URL` | Base address used for sign-in |
+| `DATA_MODE_TEAM`, `DATA_MODE_NEWS`, `DATA_MODE_CHANGELOG`, `DATA_MODE_INQUIRIES`, `DATA_MODE_AUTH`, `DATA_MODE_VISITS` | Set to `db` to use the database for that feature |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `TURNSTILE_ALLOWED_HOSTNAMES` | Cloudflare Turnstile bot protection |
+| `AUDIT_IP_SALT` | Salt for IP addresses in the audit log |
+| `ALLOWED_ACTION_ORIGINS` | Comma-separated origins allowed to call server actions |
+| `BUILD_TARGET` | Set to `standalone` for a self-hosted build |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Database setup
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+With `DATABASE_URL` set in `.env.local`:
 
-## Deploy on Vercel
+```bash
+node --env-file=.env.local scripts/migrate.mjs         # create tables
+node --env-file=.env.local scripts/migrate.mjs --seed  # optional sample data
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+To create the first admin (PostgreSQL), also set `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD` (at least 12 characters):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+node --env-file=.env.local scripts/create-admin.mjs
+```
+
+Remove `ADMIN_PASSWORD` from the file afterwards.
+
+## Updating branding and team
+
+| Item | Location |
+| --- | --- |
+| Logo | `public/images/logo.png` |
+| Browser tab icon | `src/app/favicon.ico` |
+| Social share image | `src/app/opengraph-image.tsx` |
+| Team photos | `public/images/team/` |
+| Team details (mock mode) | `TEAM_MEMBERS` in `src/lib/data.ts` |
+
+When `DATA_MODE_TEAM=db`, manage the team at `/admin/team` instead.
+
+## Project structure
+
+```
+src/app         pages and API routes
+src/components  UI components
+src/actions     server actions
+src/lib         data access, auth and shared content
+db/migrations   SQL schema and seed data
+scripts         migration and admin setup
+```
