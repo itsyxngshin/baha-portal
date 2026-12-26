@@ -24,13 +24,45 @@ function forecastStyle(level: DepthLevel): string {
   return 'text-light-error';
 }
 
+const GAUGE_MAX_CM = 100;
+
+function statusLabel(level: DepthLevel): string {
+  return FILTERS.find((f) => f.value === level)?.label ?? level;
+}
+
+function DepthGauge({ depthCm, level }: { depthCm: number; level: DepthLevel }) {
+  const fill = level === 'passable' ? 'bg-success' : level === 'advisory' ? 'bg-warning' : 'bg-light-error';
+  return (
+    <span className="block h-1.5 w-20 rounded-full bg-light-outline-variant/50 overflow-hidden" aria-hidden="true">
+      <span className={`block h-full rounded-full ${fill}`} style={{ width: `${Math.min((depthCm / GAUGE_MAX_CM) * 100, 100)}%` }} />
+    </span>
+  );
+}
+
+// "+4 cm/hr (34 cm)" -> arrow, rate on top, projected depth underneath
+function Trend({ forecast, level }: { forecast: string; level: DepthLevel }) {
+  const [, rate = forecast, projected] = forecast.match(/^(.*?)\s*\((.*)\)$/) ?? [];
+  const arrow = /^\+/.test(rate) ? '↑' : /^[-−]/.test(rate) ? '↓' : '→';
+  return (
+    <span className="flex flex-col whitespace-nowrap">
+      <span className={forecastStyle(level)}>
+        <span aria-hidden="true">{arrow} </span>
+        {rate}
+      </span>
+      {projected && <span className="text-light-on-surface-variant text-xs">{projected} in 1 hr</span>}
+    </span>
+  );
+}
+
 export function CorridorTelemetryTable() {
   const [filter, setFilter] = useState<FilterValue>('all');
 
-  const rows =
-    filter === 'all'
-      ? SAMPLE_CORRIDORS
-      : SAMPLE_CORRIDORS.filter((r) => r.level === filter);
+  // Deepest first, so the most severe corridors are read first
+  const rows = SAMPLE_CORRIDORS.filter((r) => filter === 'all' || r.level === filter).sort(
+    (a, b) => b.depthCm - a.depthCm
+  );
+  const count = (value: FilterValue) =>
+    SAMPLE_CORRIDORS.filter((r) => value === 'all' || r.level === value).length;
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -68,6 +100,7 @@ export function CorridorTelemetryTable() {
               >
                 <span className="md:hidden">{item.shortLabel}</span>
                 <span className="hidden md:inline">{item.label}</span>
+                <span className="ml-1 opacity-70 tabular-nums">{count(item.value)}</span>
               </button>
             );
           })}
@@ -101,8 +134,8 @@ export function CorridorTelemetryTable() {
           </thead>
           <tbody className="divide-y divide-light-outline-variant">
             {rows.map((row) => (
-              <tr key={row.id}>
-                <td className="px-gutter-lg py-gutter-md">
+              <tr key={row.id} className={row.level === 'restricted' ? 'bg-light-error/5' : undefined}>
+                <td className={`px-gutter-lg py-gutter-md border-l-4 ${row.level === 'restricted' ? 'border-l-light-error' : 'border-l-transparent'}`}>
                   <div className="font-headline text-title-md text-light-on-surface">
                     {row.corridor}
                   </div>
@@ -110,16 +143,20 @@ export function CorridorTelemetryTable() {
                     {row.nodeId}
                   </div>
                 </td>
-                <td className="px-gutter-lg py-gutter-md font-mono text-title-md text-light-on-surface tabular-nums">
+                <td className="px-gutter-lg py-gutter-md font-mono text-title-md text-light-on-surface tabular-nums whitespace-nowrap">
                   {row.depthCm} cm
+                  <DepthGauge depthCm={row.depthCm} level={row.level} />
                 </td>
                 <td className="px-gutter-lg py-gutter-md">
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-sm font-label text-label-sm ${badgeStyle(row.level)}`}>
+                  <span className={`inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-sm font-label text-label-sm ${badgeStyle(row.level)}`}>
                     {row.humanScale}
                   </span>
+                  <span className={`block mt-1 font-label text-label-sm ${forecastStyle(row.level)}`}>
+                    {statusLabel(row.level)}
+                  </span>
                 </td>
-                <td className={`px-gutter-lg py-gutter-md font-mono text-body-sm tabular-nums ${forecastStyle(row.level)}`}>
-                  {row.forecast}
+                <td className="px-gutter-lg py-gutter-md font-mono text-body-sm tabular-nums">
+                  <Trend forecast={row.forecast} level={row.level} />
                 </td>
                 <td className="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface">
                   {row.advisory}
@@ -147,10 +184,11 @@ export function CorridorTelemetryTable() {
             </div>
             <div className="flex items-center justify-between font-mono text-mono-sm tabular-nums">
               <span className={forecastStyle(row.level)}>
-                {row.depthCm} cm · {row.forecast}
+                {statusLabel(row.level)} · {row.depthCm} cm · {row.forecast}
               </span>
               <span className="text-light-on-surface-variant">{row.nodeId}</span>
             </div>
+            <DepthGauge depthCm={row.depthCm} level={row.level} />
             <p className="font-body text-body-sm text-light-on-surface-variant">
               {row.advisory}
             </p>
