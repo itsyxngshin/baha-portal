@@ -348,10 +348,11 @@ export const ONBOARDING_TIMELINE = [
   },
 ];
 
-// Add optional `photo: '/images/team/...'` once final headshots are added under public/images/team/
+// Headshots live in public/images/team/
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: 'lorie',
+    photo: '/images/team/sariba.jpg',
     name: 'Lorie Andelene Sariba',
     role: 'Team Leader & Product Strategy Lead',
     affiliation: 'Bicol University · TGC Systems Solutions',
@@ -368,6 +369,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: 'adornado',
+    photo: '/images/team/cabalbag.jpg',
     name: 'Adornado Cabalbag',
     role: 'Full-Stack & Geospatial Systems Architect',
     affiliation: 'Bicol University · TGC Systems Solutions',
@@ -384,6 +386,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: 'clyde',
+    photo: '/images/team/nate.jpg',
     name: 'Clyde Justine Nate',
     role: 'Operations, Field Validation & UX Lead',
     affiliation: 'Bicol University · TGC Systems Solutions',
@@ -396,6 +399,23 @@ export const TEAM_MEMBERS: TeamMember[] = [
       'Commuter cohort validation',
       'Mobile-first passability UX',
       'Pilot onboarding & field ops',
+    ],
+  },
+  {
+    id: 'abdula',
+    photo: '/images/team/abdula.jpg',
+    name: 'Maria Francia Abdula',
+    role: 'Finance Lead',
+    affiliation: 'Bicol University · TGC Systems Solutions',
+    initials: 'MA',
+    summary:
+      'Leads financial planning, unit economics, and resource allocation for BAHA.',
+    bio: 'Leads financial planning, unit economics, and resource allocation for BAHA under The Gastos Committee (TGC Systems Solutions). Manages IoT hardware BOM costing, LGU package pricing, cash-flow runway, and procurement-aligned budgeting for LDRRMF-funded pilot and city-wide rollouts.',
+    focus: [
+      'Startup budgeting & cash-flow runway',
+      'IoT hardware BOM & unit costing',
+      'LGU package pricing & ROI modeling',
+      'Procurement & financial compliance',
     ],
   },
 ];
