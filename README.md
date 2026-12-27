@@ -2,11 +2,22 @@
 
 Web portal for **BAHA (Banta ng Agos Flood Height Assessment)**, street-level flood navigation for Naga City, by The Gastos Committee (TGC Systems Solutions).
 
+**Live site:** https://baha-portal.vercel.app
+
 ## What's inside
 
 - **Public pages:** overview, project details, presale, news, changelog, team and privacy
 - **Admin portal:** inquiries, news, changelog, team, accounts and audit log
 - **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Better Auth, PostgreSQL (MySQL migrations also included)
+
+## Admin roles
+
+| Role | Access |
+| --- | --- |
+| `super_admin` | Everything, including accounts and the audit log |
+| `editor` | Create, edit and delete team profiles, news and changelogs |
+| `ops` | Manage and export inquiries; create news and changelog drafts |
+| `viewer` | Read-only access to admin content and inquiries |
 
 ## Getting started
 
@@ -86,3 +97,15 @@ src/lib         data access, auth and shared content
 db/migrations   SQL schema and seed data
 scripts         migration and admin setup
 ```
+
+## Security
+
+The portal includes role-based access checks, input validation, a Content Security Policy and audit logging.
+
+To report a vulnerability, follow our [security policy](SECURITY.md). Please do not open a public issue.
+
+## Contributing
+
+1. Create a branch from `main`.
+2. Make your changes and run `npm run lint` and `npm run build`.
+3. Open a pull request for a teammate to review.
