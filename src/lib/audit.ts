@@ -44,6 +44,8 @@ export type AuditAction =
   | 'inquiry.create'
   | 'inquiry.status_update'
   | 'inquiry.assign'
+  | 'inquiry.update'
+  | 'inquiry.delete'
   | 'inquiry.export_csv';
 
 const SENSITIVE_KEY_RE =
