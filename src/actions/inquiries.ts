@@ -8,10 +8,13 @@ import { isLiveDbEnabled } from '@/lib/data-mode';
 import {
   assignInquiryWithAudit,
   createInquiryWithAudit,
+  deleteInquiryWithAudit,
+  updateInquiryDetailsWithAudit,
   updateInquiryStatusWithAudit,
 } from '@/lib/inquiries-dal';
 import {
   INQUIRY_STATUS_VALUES,
+  inquiryEditSchema,
   presaleFormSchema,
   type InquiryStatus,
 } from '@/lib/schemas';
@@ -198,5 +201,50 @@ export async function assignInquiryAction(
   } catch (err) {
     console.error('assignInquiryAction failed:', err);
     return { ok: false, message: 'Could not update inquiry assignment.' };
+  }
+}
+
+export async function updateInquiryDetailsAction(
+  id: string,
+  formData: FormData
+): Promise<{ ok: boolean; message: string }> {
+  const actor = await requireRole(['super_admin', 'ops']);
+  if (!isLiveDbEnabled('inquiries') || !id) {
+    return { ok: false, message: 'Inquiry cannot be edited.' };
+  }
+
+  const parsed = inquiryEditSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { ok: false, message: issue?.message ?? 'Check the fields and try again.' };
+  }
+
+  try {
+    const ref = await updateInquiryDetailsWithAudit(id, parsed.data, actor);
+    revalidatePath('/admin/inquiries');
+    revalidatePath('/admin/audit-log');
+    return { ok: true, message: `Saved ${ref}.` };
+  } catch (err) {
+    console.error('updateInquiryDetailsAction failed:', err);
+    return { ok: false, message: 'Could not save the inquiry.' };
+  }
+}
+
+export async function deleteInquiryAction(
+  id: string
+): Promise<{ ok: boolean; message: string }> {
+  const actor = await requireRole(['super_admin']);
+  if (!isLiveDbEnabled('inquiries') || !id) {
+    return { ok: false, message: 'Inquiry cannot be deleted.' };
+  }
+
+  try {
+    const ref = await deleteInquiryWithAudit(id, actor);
+    revalidatePath('/admin/inquiries');
+    revalidatePath('/admin/audit-log');
+    return { ok: true, message: `Deleted ${ref}.` };
+  } catch (err) {
+    console.error('deleteInquiryAction failed:', err);
+    return { ok: false, message: 'Could not delete the inquiry.' };
   }
 }
