@@ -70,6 +70,9 @@ export const presaleFormSchema = z.object({
   }),
 });
 
+export const inquiryEditSchema = presaleFormSchema.omit({ privacyConsent: true });
+export type InquiryEditInput = z.infer<typeof inquiryEditSchema>;
+
 // Reuse on the server later when Cloudflare Turnstile is re-enabled
 export const presaleInquirySchema = presaleFormSchema.extend({
   turnstileToken: z
