@@ -79,6 +79,14 @@ const ADMIN_LINKS: readonly AdminNavLink[] = [
     icon: ShieldCheck,
     roles: ['super_admin'],
   },
+
+  {
+    href: '/admin/cameras',
+    label: 'CCTV Monitoring',
+    caption: 'Flood monitoring',
+    icon: ShieldCheck,
+    roles: ['super_admin'],
+  },
 ];
 
 export function AdminShell({
