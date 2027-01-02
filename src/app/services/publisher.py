@@ -3,6 +3,7 @@ import httpx
 
 def publish_reading(reading: dict, camera_label: str, barangay_psgc: str | None = None) -> bool:
     """Pushes a smoothed VisionReading to baha-portal's Neon ingest webhook."""
+    "For push purposes"
     url = os.getenv("BAHA_PORTAL_INGEST_URL", "").strip()
     api_key = os.getenv("BAHA_INGEST_API_KEY", "").strip()
     if not url or not api_key:
