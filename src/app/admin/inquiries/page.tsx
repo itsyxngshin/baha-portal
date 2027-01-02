@@ -83,6 +83,7 @@ export default async function AdminInquiriesPage({
         operators={operators}
         initialFilters={{ q, sector, status }}
         canMutate={canMutate}
+        canDelete={actor.role === 'super_admin'}
       />
     </AdminShell>
   );

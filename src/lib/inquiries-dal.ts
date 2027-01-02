@@ -1,4 +1,5 @@
 import 'server-only';
+import type { InquiryEditInput } from './schemas';
 import crypto from 'node:crypto';
 import { recordAuditEvent } from './audit';
 import type { VerifiedActor } from './auth-guard';
@@ -358,4 +359,111 @@ export async function assignInquiryWithAudit(
   });
 
   return result;
+}
+
+export async function updateInquiryDetailsWithAudit(
+  id: string,
+  data: InquiryEditInput,
+  actor: VerifiedActor
+): Promise<string> {
+  let referenceCode = '';
+
+  await withTransaction(async (tx) => {
+    const { rows } = await tx.query<Record<string, unknown>>(sql`
+      SELECT reference_code, sector, organization_name, contact_person, designation,
+             email, phone, package_tier, estimated_beneficiaries,
+             procurement_pathway, corridor_notes
+      FROM inquiries WHERE id = ${id} LIMIT 1
+    `);
+    const before = rows[0];
+    if (!before) throw new Error('INQUIRY_NOT_FOUND');
+    referenceCode = String(before.reference_code);
+
+    const pairs: [string, unknown, unknown][] = [
+      ['sector', before.sector, data.sector],
+      ['organizationName', before.organization_name, data.organizationName],
+      ['contactPerson', before.contact_person, data.contactPerson],
+      ['designation', before.designation, data.designation],
+      ['email', before.email, data.email],
+      ['phone', before.phone, data.phone],
+      ['packageTier', before.package_tier, data.packageTier],
+      ['estimatedBeneficiaries', before.estimated_beneficiaries, data.estimatedBeneficiaries],
+      ['procurementPathway', before.procurement_pathway, data.procurementPathway],
+      ['corridorNotes', before.corridor_notes, data.corridorNotes],
+    ];
+    const changedFields = pairs
+      .filter(([, a, b]) => String(a ?? '') !== String(b ?? ''))
+      .map(([name]) => name);
+    if (changedFields.length === 0) return;
+
+    const now = toDbTimestamp(new Date(), tx.dialect);
+    await tx.query(sql`
+      UPDATE inquiries
+      SET sector = ${data.sector},
+          organization_name = ${data.organizationName},
+          contact_person = ${data.contactPerson},
+          designation = ${data.designation},
+          email = ${data.email},
+          phone = ${data.phone || null},
+          package_tier = ${data.packageTier},
+          estimated_beneficiaries = ${data.estimatedBeneficiaries},
+          procurement_pathway = ${data.procurementPathway || null},
+          corridor_notes = ${data.corridorNotes || null},
+          updated_at = ${now}
+      WHERE id = ${id}
+    `);
+
+    // Field names only, so personal data is not copied into the audit log
+    await recordAuditEvent(
+      {
+        actorUserId: actor.id,
+        actorEmail: actor.email,
+        actorRole: actor.role,
+        action: 'inquiry.update',
+        entityType: 'inquiry',
+        entityId: id,
+        summary: `Edited inquiry ${referenceCode}.`,
+        afterState: { changedFields },
+        ipAddress: actor.ip,
+        userAgent: actor.userAgent,
+      },
+      tx
+    );
+  });
+
+  return referenceCode;
+}
+
+export async function deleteInquiryWithAudit(
+  id: string,
+  actor: VerifiedActor
+): Promise<string> {
+  let referenceCode = '';
+
+  await withTransaction(async (tx) => {
+    const { rows } = await tx.query<{ reference_code: string }>(sql`
+      SELECT reference_code FROM inquiries WHERE id = ${id} LIMIT 1
+    `);
+    if (!rows[0]) throw new Error('INQUIRY_NOT_FOUND');
+    referenceCode = rows[0].reference_code;
+
+    await tx.query(sql`DELETE FROM inquiries WHERE id = ${id}`);
+
+    await recordAuditEvent(
+      {
+        actorUserId: actor.id,
+        actorEmail: actor.email,
+        actorRole: actor.role,
+        action: 'inquiry.delete',
+        entityType: 'inquiry',
+        entityId: id,
+        summary: `Deleted inquiry ${referenceCode}.`,
+        ipAddress: actor.ip,
+        userAgent: actor.userAgent,
+      },
+      tx
+    );
+  });
+
+  return referenceCode;
 }

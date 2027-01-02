@@ -14,6 +14,7 @@ import {
   assignInquiryAction,
   updateInquiryStatusAction,
 } from '@/actions/inquiries';
+import { InquiryRecordActions } from '@/components/InquiryRecordActions';
 import { PACKAGES } from '@/lib/data';
 import type {
   AssignableOperator,
@@ -61,12 +62,14 @@ export function LiveAdminInquiriesDesk({
   operators,
   initialFilters,
   canMutate,
+  canDelete,
 }: {
   inquiries: LiveInquiryRow[];
   metrics: InquiryMetrics;
   operators: AssignableOperator[];
   initialFilters: { q: string; sector: string; status: string };
   canMutate: boolean;
+  canDelete: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -604,6 +607,24 @@ export function LiveAdminInquiriesDesk({
                   {selected.corridorNotes || 'No additional corridor notes provided.'}
                 </p>
               </div>
+
+              {canMutate && (
+                <InquiryRecordActions
+                  key={selected.id}
+                  inquiry={selected}
+                  canDelete={canDelete}
+                  onSaved={(res) => {
+                    setBanner(res);
+                    router.refresh();
+                  }}
+                  onDeleted={(res) => {
+                    dialogRef.current?.close();
+                    setSelected(null);
+                    setBanner(res);
+                    router.refresh();
+                  }}
+                />
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
                 <a
